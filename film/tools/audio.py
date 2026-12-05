@@ -60,7 +60,7 @@ VO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vo")
 voice = np.zeros(n)
 for si, s in enumerate(part["sc"]):
     p = os.path.join(VO_DIR, f"p{part['pi']}s{si}.wav")
-    if not s.get("v") or not os.path.exists(p): continue
+    if os.environ.get("NOVOICE") or not s.get("v") or not os.path.exists(p): continue
     with wave.open(p) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
     i = int((s["st"] + 0.25) * SR); j = min(n, i + len(x)); voice[i:j] += x[: j - i]
 act = np.convolve((np.abs(voice) > 0.02).astype(float), np.ones(int(0.35 * SR)) / int(0.35 * SR), "same")
