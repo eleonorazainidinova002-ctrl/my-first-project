@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Последняя частота</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тихий ночной хоррор, короткие фразы, пауза важнее крика
+   IDEA: кинопроектор — экран 16:9, субтитры, плёнка по частям
+   PICTURE: нарисованные SVG-сцены города, бункера, стадиона и вышки; сигнал — красные волны
+   COLOUR and TYPE: ночной сине-зелёный, бледный текст, один острый красный — сигнал; Лиза — тёплый свет. Oswald + PT Sans
+   LAYOUT: экран сверху, под ним субтитры и пульт, внизу — части фильма */
+:root{color-scheme:dark;--bg:#081113;--panel:#0d1b1e;--ink:#dde9e7;--mute:#86a19f;--sig:#ff3d3d;--warm:#f1d9a0;--line:#1c3134}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,12px) 40px}
+h1{font:700 clamp(30px,5vw,48px)/1.05 Oswald,Impact,sans-serif;margin:0 0 4px;text-wrap:balance;letter-spacing:.01em}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px #000a,0 0 0 1px var(--line)}
+.screen svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#0000000f 3px 4px),radial-gradient(ellipse at center,#0000 55%,#000a)}
+.fade{animation:fd .8s ease}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+.g svg{animation:gl .5s steps(2) 3}
+@keyframes gl{0%{transform:translate(0);filter:none}25%{transform:translate(-8px,2px);filter:hue-rotate(90deg) saturate(3)}50%{transform:translate(6px,-3px);filter:invert(.15)}75%{transform:translate(-3px,0);filter:contrast(2)}100%{transform:none;filter:none}}
+.wv{fill:none;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:wv 3s linear infinite;opacity:0}
+@keyframes wv{0%{transform:scale(.1);opacity:.9}100%{transform:scale(1);opacity:0}}
+.bl{animation:bl 1.4s steps(1) infinite}@keyframes bl{50%{opacity:.15}}
+.ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:4%;z-index:2}
+.ov .k{font:500 clamp(13px,2vw,18px)/1 Oswald,sans-serif;color:var(--sig);letter-spacing:.08em}
+.ov .n{font:700 clamp(30px,7vw,76px)/1.05 Oswald,sans-serif;text-shadow:0 4px 30px #000;margin:.15em 0}
+.ov .q{font:italic clamp(18px,3.2vw,32px)/1.3 "PT Sans",sans-serif;max-width:22em;text-shadow:0 2px 20px #000}
+.tag{position:absolute;top:12px;left:14px;z-index:2;font:500 13px/1 Oswald,sans-serif;color:#fffc;text-shadow:0 1px 6px #000;letter-spacing:.04em}
+.tw{position:absolute;top:10px;right:12px;z-index:2;background:var(--sig);color:#fff;font:700 13px/1 Oswald,sans-serif;padding:6px 10px;border-radius:4px;letter-spacing:.05em;animation:fd .4s}
+.cap{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;margin-top:-6px;padding:22px clamp(16px,3vw,30px) 18px;min-height:170px}
+.who{font:500 14px/1 Oswald,sans-serif;color:var(--warm);letter-spacing:.04em;margin-bottom:8px}
+.line{font:italic clamp(19px,2.6vw,24px)/1.35 "PT Sans",sans-serif;margin:0 0 10px;color:#fff}
+.txt{margin:0;color:var(--ink);max-width:62ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+button{font:500 16px/1 Oswald,sans-serif;letter-spacing:.03em;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:#132629;color:var(--ink);cursor:pointer}
+button:hover{background:#1a3236}button:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+button.pr{background:var(--ink);color:#081113;border-color:var(--ink)}button.pr:hover{background:#fff}
+button[aria-pressed=true]{border-color:var(--warm);color:var(--warm)}
+.cnt{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+.bar{display:flex;gap:3px;margin-top:14px}.bar i{flex:1;height:4px;border-radius:2px;background:var(--line);cursor:pointer}.bar i.on{background:var(--mute)}.bar i.cur{background:var(--ink)}.bar i.t{background:#5a1f22}.bar i.t.on,.bar i.t.cur{background:var(--sig)}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:26px}
+.parts button{height:auto;padding:12px 14px;text-align:left;display:grid;gap:4px;font-family:"PT Sans",sans-serif;font-size:14px;color:var(--mute)}
+.parts b{font:700 18px/1.1 Oswald,sans-serif;color:var(--ink)}
+.parts button.act{border-color:var(--ink);background:#132629}
+.note{color:var(--mute);font-size:13px;margin-top:22px}
+@media(max-width:600px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}.ctl{display:grid;grid-template-columns:1fr 1fr}.cnt{grid-column:1/-1;margin:0}.ctl button{padding:0 8px;white-space:nowrap}.tag{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.wv,.bl,.g svg,.fade,.tw{animation:none}.wv{opacity:.5;transform:scale(.6)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Последняя частота</h1>
+  <p class="sub">Интерактивный фильм в 4 частях. Листайте кнопками или стрелками ← →, включите звук для атмосферы.</p>
+  <div class="screen" id="scr"></div>
+  <div class="cap" aria-live="polite">
+    <div class="who" id="who"></div>
+    <p class="line" id="ln"></p>
+    <p class="txt" id="tx"></p>
+    <div class="ctl">
+      <button id="prev">← Назад</button>
+      <button class="pr" id="next">Далее →</button>
+      <button id="auto" aria-pressed="false">▶ Автопросмотр</button>
+      <button id="snd" aria-pressed="false">Звук: выкл</button>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="bar" id="bar"></div>
+  </div>
+  <div class="parts" id="parts"></div>
+  <p class="note">Сценарий: scenarios/posledniaya-chastota.md. Звук генерируется в браузере и включается только по кнопке.</p>
+</div>
+<script>
+{
+const P=[["Эфир","Ночь, когда город замолчал"],["Тишина","Выживают те, кто не слышит"],["Стадион","Ловушка для выживших"],["Последняя частота","Цена тишины"]];
+const S=[
+{p:0,t:"film",bg:"night",tower:1,sig:1,tx:"Сначала по радио раздаётся странный сигнал. После него люди перестают быть людьми. Выжить могут только те, кто его не слышал."},
+{p:0,t:"title",bg:"night",tower:1,tx:"Ночь. Город спит. Вера, фельдшер скорой, возвращается со смены."},
+{p:0,bg:"night",amb:1,tower:1,who:"Радио · Кирилл",ln:"«…а теперь — ночная музыка для тех, кто не спит».",tx:"Тёплый голос ведущего из приёмника. Пустые улицы."},
+{p:0,bg:"night",amb:1,tower:1,sig:1,dark:1,g:1,tx:"Песня обрывается. Вместо неё — ровный тонкий писк. Вера выключает радио. Через секунду гаснут фонари на всей улице."},
+{p:0,bg:"night",amb:1,man:1,dark:1,who:"Вера",ln:"«Мужчина, вам плохо?»",tx:"Посреди дороги стоит человек в пижаме, спиной к машине. Он не двигается."},
+{p:0,bg:"night",man:1,crowd:14,sig:1,dark:1,tx:"Он поворачивается. Пустые глаза. Изо рта — тот же писк. На балконах люди поворачивают головы к Вере. Все разом, как стая птиц."},
+{p:0,bg:"night",amb:1,crowd:34,dark:1,tx:"Вера бежит к машине. «Слушатели» не бегут — они идут быстрым шагом. И не останавливаются ни на секунду."},
+{p:0,bg:"night",amb:1,kid:1,dark:1,tx:"На заднем сиденье — девочка в куртке поверх ночной рубашки. В руках листок: «ОНИ МЕНЯ НЕ ВИДЯТ?»"},
+{p:0,tw:1,bg:"night",crowd:34,kid:1,dark:1,tx:"«Слушатели» проходят мимо машины. Девочку они не замечают. Глазами ищут только Веру."},
+{p:0,bg:"night",kid:1,amb:1,dark:1,who:"Вера",ln:"«Почему тебя не трогают?»",tx:"Лиза показывает на своё ухо и качает головой. Она не слышит. Никогда не слышала."},
+{p:1,t:"title",bg:"bunker",tx:"Подземная парковка. Утро, которого не видно."},
+{p:1,bg:"bunker",kid:1,draw:1,who:"Вера",ln:"«Они идут на звук. Значит, нужно молчать».",tx:"Лиза рисует углём на стене: радиовышку и человечков с открытыми ртами."},
+{p:1,bg:"bunker",man:2,tx:"Из темноты — луч фонаря. Человек в больших армейских наушниках жестом показывает: «Тихо. Идите за мной»."},
+{p:1,bg:"bunker",man:2,who:"Гордей",ln:"«Это не вирус. Это сигнал. Частоту испытывали в девяностые. Слышишь три минуты — и тебя больше нет».",tx:"Бывший узел связи. На стенах — схемы частот, провода перерезаны."},
+{p:1,bg:"bunker",man:2,who:"Вера",ln:"«Я слышала. Секунды две».",tx:"Гордей долго молчит. Потом: «Тогда не слушай ничего громкого. Ни музыки, ни крика. Особенно своего»."},
+{p:1,bg:"bunker",sig:1,who:"Радио · Кирилл",ln:"«Всем выжившим — собраться на стадионе. Там безопасно. Повторяю: стадион».",tx:"Оживает приёмник, который Гордей не успел перерезать. Вера улыбается впервые: «Там люди. Надо идти»."},
+{p:1,tw:1,bg:"bunker",kid:1,draw:2,tx:"Лиза дёргает Веру за рукав и показывает новый рисунок: стадион, а над ним — вышка с волнами сигнала."},
+{p:1,bg:"bunker",man:2,who:"Гордей",ln:"«Стадион — это ретранслятор. Кирилл не спасает людей. Он их собирает».",tx:""},
+{p:2,t:"title",bg:"night",tower:1,crowd:40,tx:"Втроём — по крышам ночного города."},
+{p:2,bg:"night",tower:1,crowd:60,dark:1,tx:"Внизу тысячи «Слушателей» идут в одну сторону — к стадиону. У Веры из носа течёт кровь: две секунды сигнала не прошли бесследно."},
+{p:2,bg:"stadium",tx:"Прожекторы. «Слушатели» стоят на поле ровными рядами, как зрители на концерте. В центре — радиорубка."},
+{p:2,bg:"stadium",sig:1,tx:"Внутри — Кирилл. Живой, в здравом уме, в шумоподавляющих наушниках. Он говорит в микрофон спокойным тёплым голосом."},
+{p:2,tw:1,bg:"stadium",who:"Кирилл",ln:"«Они больше не ссорятся. Не болеют. Не боятся. Это первый город без войны. Я не уничтожил людей. Я их выключил».",tx:"Вера врывается в рубку. Кирилл даже не вздрагивает."},
+{p:2,tw:1,bg:"stadium",who:"Гордей",ln:"«Я был в той группе. Я создал эту частоту. И у неё есть обратная — она возвращает людей».",tx:"Гордей медленно снимает наушники. За ухом — тонкий шрам."},
+{p:2,bg:"stadium",who:"Кирилл",ln:"«Обратная частота сжигает слух всем, кто в сознании. Ты оглохнешь. Она оглохнет».",tx:"Вера смотрит на Лизу — единственную, кто здесь ничего не слышит и ничего не боится."},
+{p:2,bg:"stadium",sig:2,g:1,tx:"Кирилл нажимает кнопку. Сигнал в десять раз громче. Тысячи голов разом поворачиваются к рубке."},
+{p:3,t:"title",bg:"stadium",tx:"Рубку окружают."},
+{p:3,bg:"stadium",who:"Гордей",ln:"«Я задержу их. Это моя ошибка, а не ваша».",tx:"Он включает динамик с музыкой на полную и уводит толпу за собой."},
+{p:3,bg:"night",tower:2,dark:1,tx:"Вера и Лиза бегут к телевышке, которая видна над всем городом."},
+{p:3,bg:"stair",sig:1,tx:"Лифт не работает. Чем выше — тем сильнее сигнал. Вера начинает напевать его себе под нос, сама того не замечая."},
+{p:3,tw:1,bg:"stair",g:1,sig:1,tx:"Сотый пролёт. Глаза Веры стекленеют. Она медленно поворачивается к Лизе — как «Слушатель»."},
+{p:3,bg:"stair",kid:1,who:"Лиза",ln:"«Ве-ра».",tx:"Лиза не убегает. Она прикладывает ладонь Веры к своему горлу и говорит вслух — впервые в жизни, тихо и неумело."},
+{p:3,bg:"stair",kid:1,tx:"Не звук, а вибрация под ладонью возвращает Веру. Она плачет. Она снова здесь."},
+{p:3,bg:"top",who:"Записка Веры",ln:"«Закрой глаза. Будет громко».",tx:"Вершина. Пульт передатчика. Тот, кто нажмёт кнопку, услышит обратную частоту в упор."},
+{p:3,bg:"top",kid:1,who:"Ответ Лизы",ln:"«Мне никогда не громко».",tx:"Лиза улыбается и сама нажимает кнопку."},
+{p:3,bg:"top",kid:1,sig:3,mute:1,tx:"Тишина. Мы, как Лиза, не слышим сигнал — только видим его."},
+{p:3,bg:"dawn",crowd:30,tx:"Город просыпается. Люди моргают, оглядываются, обнимают соседей. Гордей сидит на ступенях стадиона — живой, без наушников."},
+{p:3,bg:"morning",amb:1,kid:1,who:"Через месяц",tx:"Вера частично оглохла и носит слуховой аппарат. Они с Лизой разговаривают жестами. Радио снова играет обычную утреннюю музыку."},
+{p:3,tw:1,bg:"morning",kid:1,sig:1,g:1,tx:"Лиза кладёт ладонь на приёмник. Под музыкой, на самом краю — тихий знакомый ритм. Она рисует другой город. С другой вышкой."},
+{p:3,t:"end",bg:"night",tower:1,sig:1,dark:1,tx:"Конец. Или начало."}
+];
+const $=id=>document.getElementById(id);
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+const PAL={night:["#0f2d33","#03080a","#0b1a1e","#071114","#050b0d"],dawn:["#f0b9a0","#6f93a0","#55707a","#3a4e55","#2a3a3f"],morning:["#ffe0b0","#a9d3d8","#7e9ea3","#5d777b","#3d4d50"]};
+function sky(c,stars){let s=`<defs><linearGradient id="sk" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient><g id="m"><circle cx="0" cy="-152" r="17"/><path d="M-21-132h42l9 82h-14l-4 50h-13l-3-42-3 42h-13l-4-50h-14z"/></g><g id="k"><circle cx="0" cy="-98" r="14"/><path d="M-16-82h32l10 52h-12l-2 30h-10l-2-24-2 24h-10l-2-30h-12z"/></g><radialGradient id="glo"><stop offset="0" stop-color="#f1d9a0" stop-opacity=".45"/><stop offset="1" stop-color="#f1d9a0" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="900" fill="url(#sk)"/>`;
+ if(stars){const r=rng(3);for(let i=0;i<70;i++)s+=`<circle cx="${r()*1600|0}" cy="${r()*420|0}" r="${(r()*1.6+.4).toFixed(1)}" fill="#cfe" opacity="${(r()*.6+.2).toFixed(2)}"/>`}return s}
+function city(r,base,hmin,hmax,col,win){let s="",x=-20;while(x<1620){const w=70+r()*130,h=hmin+r()*(hmax-hmin);s+=`<rect x="${x|0}" y="${base-h|0}" width="${w|0}" height="${h|0}" fill="${col}"/>`;
+ if(win)for(let y=base-h+22;y<base-26;y+=36)for(let wx=x+14;wx<x+w-16;wx+=28)if(r()<win)s+=`<rect x="${wx|0}" y="${y|0}" width="12" height="17" fill="#e8d08a" opacity="${(.35+r()*.6).toFixed(2)}"/>`;x+=w+6}return s}
+function tower(x,base,h,col){const t=base-h;let s=`<g stroke="${col}" stroke-width="5" fill="none"><path d="M${x-70} ${base}L${x-8} ${t}M${x+70} ${base}L${x+8} ${t}"/>`;
+ for(let i=1;i<9;i++){const y=base-h*i/9,w=70-62*i/9,y2=base-h*(i-1)/9,w2=70-62*(i-1)/9;s+=`<path d="M${x-w} ${y}H${x+w}M${x-w2} ${y2}L${x+w} ${y}M${x+w2} ${y2}L${x-w} ${y}" stroke-width="2.5"/>`}
+ return s+`<path d="M${x} ${t}v-60"/></g><circle class="bl" cx="${x}" cy="${t-62}" r="7" fill="#ff3d3d"/>`}
+function waves(x,y,R,col,n=4){let s="";for(let i=0;i<n;i++)s+=`<circle class="wv" cx="${x}" cy="${y}" r="${R}" stroke="${col}" style="animation-delay:${(i*3/n).toFixed(2)}s"/>`;return s}
+function crowd(n,y0,y1,seed,col){const r=rng(seed),a=[];for(let i=0;i<n;i++)a.push([r()*1640-20,y0+r()*(y1-y0)]);a.sort((p,q)=>p[1]-q[1]);
+ return a.map(([x,y])=>{const k=.35+.75*(y-y0)/Math.max(1,y1-y0);return`<use href="#m" transform="translate(${x|0} ${y|0}) scale(${k.toFixed(2)})" fill="${col}"/><circle cx="${(x-6*k)|0}" cy="${(y-155*k)|0}" r="${(2.2*k).toFixed(1)}" fill="#ff3d3d" opacity=".7"/><circle cx="${(x+6*k)|0}" cy="${(y-155*k)|0}" r="${(2.2*k).toFixed(1)}" fill="#ff3d3d" opacity=".7"/>`}).join("")}
+const amb=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M300 30 L700 -10 L700 140 L300 140Z" fill="#e8f0d8" opacity=".07"/><rect x="0" y="0" width="300" height="115" rx="10" fill="#c9d6d5"/><rect x="200" y="12" width="90" height="48" rx="6" fill="#1b2c30"/><rect x="0" y="62" width="300" height="14" fill="#c2383a"/><rect x="40" y="-14" width="70" height="14" rx="4" fill="#5a1f22"/><circle cx="70" cy="118" r="26" fill="#0a1214"/><circle cx="240" cy="118" r="26" fill="#0a1214"/><path d="M118 22v34M101 39h34" stroke="#c2383a" stroke-width="10"/></g>`;
+const kid=(x,y,k=1.3)=>`<circle cx="${x}" cy="${y-60*k}" r="${110*k}" fill="url(#glo)"/><use href="#k" transform="translate(${x} ${y}) scale(${k})" fill="#f1d9a0"/>`;
+function draw(s){const c=PAL[s.bg]||PAL.night;let o="";
+ if(s.bg==="night"||s.bg==="dawn"||s.bg==="morning"){const r=rng(11),day=s.bg!=="night";
+  o+=sky(c,!day)+city(r,700,180,420,c[2],day?0:.04);
+  if(s.tower)o+=s.tower===2?tower(1180,720,620,day?"#3d4d50":"#14262a"):tower(1260,640,470,day?"#55707a":"#12242a");
+  o+=city(rng(29),760,90,300,c[3],day?0:(s.dark?.05:.3))+`<rect y="760" width="1600" height="140" fill="${c[4]}"/><path d="M0 835H1600" stroke="${day?"#8aa0a3":"#22383c"}" stroke-width="6" stroke-dasharray="60 50"/>`;
+  if(s.sig&&s.tower)o+=waves(s.tower===2?1180:1260,110,700,"#ff3d3d");
+  if(s.amb)o+=amb(120,690);
+  if(s.crowd)o+=crowd(s.crowd,690,900,s.crowd+7,day?"#2c3a3d":"#020607");
+  if(s.man)o+=`<use href="#m" transform="translate(960 840) scale(1.6)" fill="#010405"/>`+(s.sig?waves(960,600,260,"#ff3d3d",3):"");
+  if(s.kid)o+=kid(s.amb?560:800,s.crowd?870:850);
+  if(s.sig&&!s.tower&&!s.man)o+=waves(300,700,500,"#ff3d3d",3);
+ }else if(s.bg==="bunker"){o+=sky(["#0f1d1f","#0a1416"]);for(let x=0;x<1600;x+=200)o+=`<path d="M${x} 0V720" stroke="#16292b" stroke-width="4"/>`;
+  o+=`<path d="M60 220 q40-60 80 0 t80 0 t80 0 t80 0 M60 320 q20-40 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#3b5a5c" stroke-width="3" fill="none"/><rect x="60" y="400" width="300" height="160" fill="#13292c" stroke="#2a4447"/>`;
+  o+=`<rect y="720" width="1600" height="180" fill="#070e10"/><path d="M800 0L520 900H1080Z" fill="#dff0e8" opacity=".05"/>`;
+  if(s.draw)o+=`<g stroke="#d9e6e0" stroke-width="4" fill="none" opacity=".75">${s.draw===2?'<ellipse cx="1280" cy="560" rx="200" ry="60"/><path d="M1280 500L1250 230M1280 500L1310 230M1265 360H1295"/><path d="M1200 230a80 80 0 0 1 160 0M1160 210a120 120 0 0 1 240 0" stroke="#ff3d3d"/>':'<path d="M1180 600L1240 250L1300 600M1205 450H1275M1240 250v-40"/>'+[1380,1440,1500].map(x=>`<circle cx="${x}" cy="520" r="22"/><circle cx="${x}" cy="528" r="7"/><path d="M${x} 542v60"/>`).join("")}</g>`;
+  if(s.man)o+=`<use href="#m" transform="translate(760 840) scale(1.7)" fill="#020607"/><path d="M728 582a32 32 0 0 1 64 0" stroke="#3d5a50" stroke-width="7" fill="none"/><rect x="718" y="568" width="18" height="30" rx="7" fill="#3d5a50"/><rect x="784" y="568" width="18" height="30" rx="7" fill="#3d5a50"/>`;
+  if(s.kid)o+=kid(1040,850);
+  if(s.sig)o+=`<rect x="240" y="640" width="160" height="80" rx="8" fill="#1d3336"/>`+waves(320,660,420,"#ff3d3d");
+ }else if(s.bg==="stadium"){o+=sky(["#122a30","#02070a"],1);
+  for(const x of[160,1440])o+=`<path d="M${x} 180V700" stroke="#1c3236" stroke-width="12"/><rect x="${x-50}" y="150" width="100" height="40" fill="#e8f0e8"/><path d="M${x-50} 190L${x<800?x+520:x-940} 900H${x<800?x+940:x-520}L${x+50} 190Z" fill="#e8f0e8" opacity=".06"/>`;
+  o+=`<ellipse cx="800" cy="760" rx="980" ry="300" fill="#0a1517"/><ellipse cx="800" cy="770" rx="740" ry="190" fill="#0f2d25"/>`;
+  let cr="";for(let y=640;y<900;y+=30)for(let x=110+(y%60?18:0);x<1520;x+=36)if(Math.abs(x-800)>90||y>740)cr+=`<use href="#m" transform="translate(${x} ${y}) scale(${(.14+(y-640)/1100).toFixed(2)})" fill="#020607"/>`;
+  o+=cr+`<rect x="740" y="590" width="120" height="90" fill="#13272a"/><rect x="755" y="605" width="90" height="35" fill="#e8f0d8" opacity=".85"/>`;
+  if(s.sig)o+=waves(800,600,s.sig>1?1100:700,"#ff3d3d",s.sig>1?7:4);
+ }else if(s.bg==="stair"){o+=sky(["#2a0f12","#070b0d"]);
+  for(let i=-4;i<10;i++)o+=`<path d="M${i*200} 900L${i*200+700} 0" stroke="#1d2b2e" stroke-width="10"/><path d="M${i*200+700} 900L${i*200} 0" stroke="#152224" stroke-width="6"/>`;
+  let p="M200 900";for(let i=0;i<9;i++)p+=` l120 0 l0 -100`;o+=`<path d="${p}" stroke="#4c6366" stroke-width="10" fill="none"/>`;
+  if(s.kid)o+=kid(760,820,1.5);
+  if(s.sig)o+=waves(1300,60,800,"#ff3d3d");
+ }else if(s.bg==="top"){o+=sky(["#103038","#010507"],1)+city(rng(5),900,30,120,"#06100f",.35);
+  if(s.sig)o+=waves(800,700,1200,s.mute?"#f1f6f4":"#ff3d3d",6);
+  o+=`<path d="M0 0L380 900M1600 0L1220 900M0 300H1600" stroke="#0c1a1d" stroke-width="26"/><rect x="560" y="640" width="480" height="180" rx="10" fill="#132629"/><circle cx="800" cy="720" r="34" fill="#c2383a"/>`+[620,680,920,980].map(x=>`<rect x="${x}" y="700" width="34" height="18" rx="3" fill="#3fbf8f" opacity=".8"/>`).join("");
+  if(s.kid)o+=kid(1110,900,1.5);
+ }
+ return`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`}
+let i=0,auto=null,ac=null,drone=null;
+try{i=Math.min(+localStorage.getItem("lf-i")||0,S.length-1)}catch(e){}
+$("parts").innerHTML=P.map((p,k)=>`<button data-p="${k}"><span>Часть ${k+1}</span><b>${p[0]}</b>${p[1]}</button>`).join("");
+$("bar").innerHTML=S.map((s,k)=>`<i data-k="${k}" class="${s.tw?"t":""}" title="Сцена ${k+1}"></i>`).join("");
+function beep(f,v,d){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.setValueAtTime(v,t+d-.2);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function sound(s){if(!ac)return;drone.gain.linearRampToValueAtTime(s.mute?0:(s.bg==="morning"||s.bg==="dawn"?.015:.05),ac.currentTime+.8);
+ if(s.sig&&!s.mute)beep(3300,s.sig>1?.05:.02,s.sig>1?2.2:1.3);if(s.tw)beep(70,.12,.9)}
+function show(k){i=Math.max(0,Math.min(S.length-1,k));const s=S[i],p=P[s.p];try{localStorage.setItem("lf-i",i)}catch(e){}
+ let ov="";
+ if(s.t==="film")ov=`<div class="ov"><div><div class="k">Мини-сериал · 4 части</div><div class="n">Последняя частота</div><div class="q">Выживут только те, кто не слышит</div></div></div>`;
+ else if(s.t==="title")ov=`<div class="ov"><div><div class="k">Часть ${s.p+1}</div><div class="n">${p[0]}</div></div></div>`;
+ else if(s.t==="end")ov=`<div class="ov"><div><div class="q">«Сигнал никогда не выключается.<br>Его просто перестают слышать»</div><p><button class="pr" id="again">Смотреть снова</button></p></div></div>`;
+ else ov=`<div class="tag">Часть ${s.p+1} · ${p[0]}</div>`+(s.tw?`<div class="tw">Поворот</div>`:"");
+ const scr=$("scr");scr.className="screen fade"+(s.g?" g":"");void scr.offsetWidth;scr.innerHTML=draw(s)+ov;
+ $("who").textContent=s.who||"";$("ln").textContent=s.ln||"";$("tx").textContent=s.tx||"";
+ $("ln").hidden=!s.ln;$("who").hidden=!s.who;
+ $("cnt").textContent=`Сцена ${i+1} из ${S.length}`;$("prev").disabled=i===0;$("next").textContent=i===S.length-1?"Сначала ↺":"Далее →";
+ document.querySelectorAll(".bar i").forEach((b,k)=>b.className=(S[k].tw?"t ":"")+(k<i?"on":k===i?"cur":""));
+ document.querySelectorAll(".parts button").forEach(b=>b.classList.toggle("act",+b.dataset.p===s.p));
+ const a=$("again");if(a)a.onclick=()=>show(0);
+ sound(s);if(auto&&i===S.length-1)toggleAuto()}
+const next=()=>show(i===S.length-1?0:i+1);
+function toggleAuto(){if(auto){clearInterval(auto);auto=null}else{auto=setInterval(next,7000);next()}$("auto").setAttribute("aria-pressed",!!auto);$("auto").textContent=auto?"❚❚ Пауза":"▶ Автопросмотр"}
+$("next").onclick=next;$("prev").onclick=()=>show(i-1);$("auto").onclick=toggleAuto;
+$("bar").onclick=e=>{if(e.target.dataset.k)show(+e.target.dataset.k)};
+$("parts").onclick=e=>{const b=e.target.closest("button");if(b)show(S.findIndex(s=>s.p===+b.dataset.p))};
+$("snd").onclick=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();drone=ac.createGain();drone.gain.value=0;for(const f of[49,73.5]){const o=ac.createOscillator();o.type="triangle";o.frequency.value=f;o.connect(drone);o.start()}drone.connect(ac.destination);ac.resume();sound(S[i])}else if(ac.state==="running")ac.suspend();else ac.resume()}catch(e){$("snd").textContent="Звук недоступен";return}
+ setTimeout(()=>{const on=ac&&ac.state==="running";$("snd").setAttribute("aria-pressed",on);$("snd").textContent=on?"Звук: вкл":"Звук: выкл"},80)};
+addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("button")&&e.key===" ")return;if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")show(i-1)});
+show(i);
+}
+</script>
+</body>
+</html>
