@@ -1,4 +1,4 @@
-"""Озвучка нейросетевыми голосами Piper (модели в ~/piper или $PIPER_DIR): рассказчик и голоса персонажей, по одному файлу на сцену.
+"""Озвучка нейроголосами Microsoft (edge-tts, по умолчанию) или Piper (TTS_ENGINE=piper): рассказчик и голоса персонажей, по одному файлу на сцену.
 Пишет film/vo/p{часть}s{сцена}.wav (44.1 кГц) и .mp3, затем вставляет длительности в shorts.html."""
 import json, re, subprocess, sys, wave, os
 import numpy as np
@@ -33,7 +33,31 @@ def segments(s, pi, name):
         out.append(((s["sp"] or "narr") if i % 2 else "narr", part))
     return out
 
+ENGINE = os.environ.get("TTS_ENGINE", "edge")
+# голос: (голос Microsoft, скорость, высота)
+EDGE = {"narr": ("ru-RU-DmitryNeural", "+6%", "+0Hz"), "vera": ("ru-RU-SvetlanaNeural", "+4%", "+0Hz"),
+        "lisa": ("ru-RU-SvetlanaNeural", "-6%", "+45Hz"), "gordey": ("ru-RU-DmitryNeural", "-8%", "-18Hz"),
+        "kirill": ("ru-RU-DmitryNeural", "-2%", "+12Hz")}
+
+def synth_edge(who, text):
+    v, rate, pitch = EDGE[who]
+    tmp = os.path.join(VO, "_tmp.mp3"); tmp2 = os.path.join(VO, "_tmp2.wav")
+    cmd = ["edge-tts", "--voice", v, f"--rate={rate}", f"--pitch={pitch}", "--text", text, "--write-media", tmp]
+    if os.environ.get("HTTPS_PROXY"): cmd[1:1] = ["--proxy", os.environ["HTTPS_PROXY"]]
+    import time
+    for attempt in range(10):
+        r = subprocess.run(cmd, capture_output=True)
+        if r.returncode == 0 and os.path.getsize(tmp) > 1000: break
+        time.sleep(1.5 * (attempt + 1))
+    else: raise RuntimeError(r.stderr.decode()[-500:])
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-ar", str(SR), "-ac", "1", tmp2], check=True)
+    with wave.open(tmp2) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
+    os.remove(tmp); os.remove(tmp2)
+    nz = np.nonzero(np.abs(x) > 0.01)[0]
+    return x[max(0, nz[0] - 800): nz[-1] + 2000] if len(nz) else x
+
 def synth(who, text):
+    if ENGINE == "edge": return synth_edge(who, text)
     v, ls, pitch = VOICES[who]
     tmp = os.path.join(VO, "_tmp.wav"); tmp2 = os.path.join(VO, "_tmp2.wav")
     subprocess.run([sys.executable, "-m", "piper", "-m", os.path.join(PIPER, f"ru_RU-{v}-medium.onnx"), "--length-scale", str(ls), "-f", tmp],
