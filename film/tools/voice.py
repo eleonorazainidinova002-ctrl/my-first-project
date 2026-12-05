@@ -1,11 +1,13 @@
-"""Озвучка через RHVoice: рассказчик и голоса персонажей, по одному файлу на сцену.
+"""Озвучка нейросетевыми голосами Piper (модели в ~/piper или $PIPER_DIR): рассказчик и голоса персонажей, по одному файлу на сцену.
 Пишет film/vo/p{часть}s{сцена}.wav (44.1 кГц) и .mp3, затем вставляет длительности в shorts.html."""
 import json, re, subprocess, sys, wave, os
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); VO = os.path.join(HERE, "..", "vo"); os.makedirs(VO, exist_ok=True)
 SR = 44100
-VOICES = {"narr": ("aleksandr-hq", 104, 100), "vera": ("anna", 102, 100), "lisa": ("victoria", 88, 135),
-          "gordey": ("yuriy", 92, 90), "kirill": ("mikhail", 96, 97)}
+PIPER = os.environ.get("PIPER_DIR", "/home/user/piper")
+# голос: (модель Piper, скорость речи length_scale, сдвиг высоты тона)
+VOICES = {"narr": ("dmitri", 0.95, 1.0), "vera": ("irina", 0.95, 1.0), "lisa": ("irina", 1.05, 1.28),
+          "gordey": ("ruslan", 1.08, 0.9), "kirill": ("denis", 0.97, 1.0)}
 ORD = ["первая", "вторая", "третья", "четвёртая"]
 
 def clean(t):
@@ -32,12 +34,14 @@ def segments(s, pi, name):
     return out
 
 def synth(who, text):
-    v, r, t = VOICES[who]
-    raw = subprocess.run(["RHVoice-test", "-p", v, "-r", str(r), "-t", str(t), "-o", "/dev/stdout"], input=text.encode(), capture_output=True, check=True).stdout
-    tmp = os.path.join(VO, "_tmp.wav"); open(tmp, "wb").write(raw)
-    with wave.open(tmp) as w: sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
-    os.remove(tmp)
-    x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x)
+    v, ls, pitch = VOICES[who]
+    tmp = os.path.join(VO, "_tmp.wav"); tmp2 = os.path.join(VO, "_tmp2.wav")
+    subprocess.run([sys.executable, "-m", "piper", "-m", os.path.join(PIPER, f"ru_RU-{v}-medium.onnx"), "--length-scale", str(ls), "-f", tmp],
+                   input=text.encode(), capture_output=True, check=True)
+    af = f"asetrate={int(22050 * pitch)},aresample={SR},atempo={1 / pitch:.4f}" if pitch != 1 else f"aresample={SR}"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", af, "-ac", "1", tmp2], check=True)
+    with wave.open(tmp2) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
+    os.remove(tmp); os.remove(tmp2)
     nz = np.nonzero(np.abs(x) > 0.01)[0]
     return x[max(0, nz[0] - 800): nz[-1] + 2000] if len(nz) else x
 
