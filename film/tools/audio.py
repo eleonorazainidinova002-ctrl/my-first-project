@@ -54,7 +54,18 @@ for s in part["sc"]:
     if s["sig"] and not s["mute"]: beep(st + 0.1, 2.6 if s["sig"] > 1 else 1.6, 0.09 if s["sig"] > 1 else 0.045)
     if s["gl"]: noise(st)
 
-out = np.tanh(out * 1.2) * 0.85
+# озвучка: голос сцены с задержкой 0.25 с, фон приглушается под речью
+import os
+VO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vo")
+voice = np.zeros(n)
+for si, s in enumerate(part["sc"]):
+    p = os.path.join(VO_DIR, f"p{part['pi']}s{si}.wav")
+    if not s.get("v") or not os.path.exists(p): continue
+    with wave.open(p) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
+    i = int((s["st"] + 0.25) * SR); j = min(n, i + len(x)); voice[i:j] += x[: j - i]
+act = np.convolve((np.abs(voice) > 0.02).astype(float), np.ones(int(0.35 * SR)) / int(0.35 * SR), "same")
+duck = 1 - 0.6 * np.clip(act * 3, 0, 1)
+out = np.tanh(out * duck * 1.2) * 0.6 + voice * 0.95
 pcm = (np.clip(out, -1, 1) * 32767).astype(np.int16)
 with wave.open(sys.argv[2], "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
