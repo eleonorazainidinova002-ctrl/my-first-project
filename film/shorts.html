@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Последняя частота — мультсериал</title>
+<style>
+/* VOICE: тикток-мультик — крупные лица, жирные субтитры, крючок в конце каждой части
+   IDEA: вертикальный ролик 9:16 в телефоне, как в ленте «анимационных историй»
+   PICTURE: сам мультфильм — нарисованные персонажи и фоны, оживают покадрово
+   COLOUR and TYPE: ночной синий, жёлтые плашки и выделения, красный — сигнал. Rubik 900 + Caveat для записок
+   LAYOUT: телефон с роликом, рядом пульт: части, пауза, звук, перемотка */
+@font-face{font-family:Rubik;font-weight:900;font-display:block;src:url(fonts/rubik-cyr.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Rubik;font-weight:900;font-display:block;src:url(fonts/rubik-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Caveat;font-weight:700;font-display:block;src:url(fonts/caveat-cyr.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Caveat;font-weight:700;font-display:block;src:url(fonts/caveat-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:dark;--bg:#0d1224;--panel:#151c33;--ink:#eef1fa;--mute:#9aa3c0;--yel:#ffd21f;--red:#ff3b3b;--line:#273156}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px);display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.phone{background:#000;border-radius:34px;padding:10px;box-shadow:0 30px 80px #000c,0 0 0 2px #2a3358}
+#st{aspect-ratio:9/16;border-radius:26px;overflow:hidden;background:#000;position:relative;cursor:pointer}
+#st svg{display:block;width:100%;height:100%}
+h1{font:900 clamp(32px,5vw,50px)/1.02 Rubik,sans-serif;margin:0 0 8px;text-wrap:balance}
+.k{display:inline-block;background:var(--yel);color:#111;font:900 13px/1 Rubik,sans-serif;padding:7px 10px;border-radius:6px;margin-bottom:14px}
+p{color:var(--mute);margin:0 0 18px;max-width:46ch}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+button{font:900 15px/1.1 Rubik,sans-serif;min-height:44px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
+button:hover{border-color:#3d4a80}button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.parts button span{display:block;font:400 13px/1.3 system-ui,sans-serif;color:var(--mute);margin-top:3px}
+.parts button.on{border-color:var(--yel)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap}.ctl button{text-align:center}
+.ctl .pl{background:var(--yel);color:#111;border-color:var(--yel);min-width:120px}
+.seek{margin:16px 0 6px;height:10px;border-radius:5px;background:var(--line);cursor:pointer;position:relative}
+.seek i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:5px}
+.tm{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.note{font-size:13px;margin-top:22px}
+@media(max-width:700px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{max-width:380px;margin:0 auto;width:100%}}
+body.x{background:#000}body.x .wrap{display:block;padding:0;max-width:none}body.x .side{display:none}
+body.x .phone{max-width:none;margin:0;padding:0;border-radius:0;box-shadow:none;width:540px;height:960px}body.x #st{border-radius:0;width:540px;height:960px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone"><div id="st" role="img" aria-label="Мультфильм «Последняя частота»"></div></div>
+  <div class="side">
+    <span class="k">МУЛЬТСЕРИАЛ · 4 ЧАСТИ</span>
+    <h1>Последняя частота</h1>
+    <p>Вертикальный мультфильм в стиле анимационных историй. Нажмите на экран или «Смотреть», звук включается отдельно.</p>
+    <div class="parts" id="parts"></div>
+    <div class="ctl">
+      <button class="pl" id="play">▶ Смотреть</button>
+      <button id="back">⟲ С начала части</button>
+      <button id="snd">🔇 Звук выкл</button>
+    </div>
+    <div class="seek" id="seek"><i id="bar"></i></div>
+    <div class="tm" id="tm"></div>
+    <p class="note">Готовые MP4-ролики 1080×1920 для TikTok лежат в репозитории в папке film/video.</p>
+  </div>
+</div>
+<script>
+{
+const O="#1b1b22",FONT="Rubik,'Inter Display',Inter,sans-serif";
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const st=(w=4)=>`stroke="${O}" stroke-width="${w}" stroke-linejoin="round"`;
+const CH={vera:{skin:"#f3c7a5",hair:"#4a2c1d",coat:"#2f5d8a"},lisa:{skin:"#f7d2b6",hair:"#e9b95a",coat:"#f5c431",kid:1},
+ gordey:{skin:"#deae8a",hair:"#9aa0a4",coat:"#6b6a3c"},kirill:{skin:"#efc29e",hair:"#1f1f24",coat:"#7a2b39"},zombie:{skin:"#a9b9a2",hair:"#4b4f4a",coat:"#7d93b5"}};
+const POS={c:[270,420,1.55],l:[160,480,1],r:[385,480,1],cl:[190,450,1.25],cr:[360,450,1.25]};
+
+function hairBack(n,c){
+ if(n==="vera")return`<path d="M66-60Q160-40 138 60Q126 126 92 146Q112 60 58-20Z" fill="${c.hair}" ${st()}/><ellipse cy="-12" rx="94" ry="102" fill="${c.hair}" ${st()}/>`;
+ if(n==="lisa")return`<path d="M-95 60Q-110 140-60 150H60Q110 140 95 60Q60 110 0 112Q-60 110-95 60Z" fill="${c.coat}" ${st()}/><ellipse cy="-10" rx="92" ry="100" fill="${c.hair}" ${st()}/>`+
+  [-1,1].map(k=>`<path d="M${k*80} 0Q${k*112} 60 ${k*96} 128" fill="none" stroke="${O}" stroke-width="32" stroke-linecap="round"/><path d="M${k*80} 0Q${k*112} 60 ${k*96} 128" fill="none" stroke="${c.hair}" stroke-width="24" stroke-linecap="round"/><circle cx="${k*96}" cy="132" r="10" fill="#ff7aa8" ${st(3)}/>`).join("");
+ if(n==="zombie")return`<path d="M-86-10L-96-60L-70-70L-76-102L-40-95L-30-120L0-100L25-122L42-96L76-106L72-70L96-60L86-10Z" fill="${c.hair}" ${st()}/>`;
+ return"";
+}
+function body(n,c){
+ let s=`<path d="M-125 150Q-128 118-70 108H70Q128 118 125 150L142 480H-142Z" fill="${c.coat}" ${st()}/>`;
+ if(n==="vera")s+=`<path d="M-32 108L0 162L32 108" fill="#eef2f5" ${st(3)}/><path d="M-138 300H138V324H-140Z" fill="#e4f04f" ${st(3)}/><circle cx="70" cy="196" r="22" fill="#fff" ${st(3)}/><path d="M70 184v24M58 196h24" stroke="#d33" stroke-width="7"/>`;
+ if(n==="lisa")s+=`<path d="M-36 108L0 140L36 108" fill="#fff" ${st(3)}/>`+[190,240,290].map(y=>`<circle cy="${y}" r="7" fill="#b88a12" ${st(2)}/>`).join("");
+ if(n==="gordey")s+=`<path d="M-30 108L0 150L30 108Z" fill="#2c2f2a"/><path d="M-70 108L-20 170L-40 108ZM70 108L20 170L40 108Z" fill="#7d7c4c" ${st(3)}/><rect x="-100" y="210" width="56" height="44" fill="#5e5d33" ${st(3)}/><rect x="44" y="210" width="56" height="44" fill="#5e5d33" ${st(3)}/>`;
+ if(n==="kirill")s+=`<path d="M-36 108L-10 140L0 112L10 140L36 108Z" fill="#fff" ${st(3)}/>`+[160,200,240,280].map(y=>`<path d="M-120 ${y}H120" stroke="#6a2231" stroke-width="3"/>`).join("");
+ if(n==="zombie")s+=[-108,-72,-36,0,36,72,108].map(x=>`<path d="M${x} 112V480" stroke="#a6b8d8" stroke-width="10"/>`).join("")+`<path d="M-40 108L0 150L40 108" fill="none" ${st(3)}/>`;
+ return s;
+}
+function hairFront(n,c,o){
+ if(n==="vera")return`<path d="M-82-10Q-92-100 0-100Q92-100 82-10Q70-60 20-66Q-10-50-40-70Q-60-50-82-10Z" fill="${c.hair}" ${st()}/>`;
+ if(n==="lisa")return`<path d="M-80-20Q-86-102 0-102Q86-102 80-20L64-40L46-30L30-46L12-34L-6-48L-24-34L-42-46L-60-32Z" fill="${c.hair}" ${st()}/><rect x="38" y="-82" width="32" height="13" rx="6" fill="#ff7aa8" ${st(3)} transform="rotate(-20 54 -76)"/>`;
+ if(n==="gordey"){let s=`<path d="M-62 30Q-55 92 0 94Q55 92 62 30Q40 72 0 74Q-40 72-62 30Z" fill="#6d7377" opacity=".45"/><path d="M-28 34Q0 22 28 34Q0 42-28 34Z" fill="#7d8387" ${st(2)}/><path d="M-80-25Q-84-100 0-98Q84-100 80-25Q74-66 40-72Q0-64-40-72Q-74-66-80-25Z" fill="${c.hair}" ${st()}/><path d="M-30-50Q0-56 30-50" stroke="#b07d5c" stroke-width="3" fill="none"/>`;
+  return s+(o.phones===false?`<path d="M88-22Q100 2 90 30" stroke="#d0506a" stroke-width="6" fill="none" stroke-linecap="round"/>`:phones("#4d6b45"))}
+ if(n==="kirill")return`<path d="M-82-15Q-92-104 10-102Q88-100 82-20Q72-76-10-72Q-50-62-82-15Z" fill="${c.hair}" ${st()}/>`+[-33,33].map(x=>`<circle cx="${x}" cy="-4" r="27" fill="#fff" fill-opacity=".12" stroke="#222" stroke-width="5"/>`).join("")+`<path d="M-6-6H6" stroke="#222" stroke-width="5"/>`+(o.phones===false?"":phones("#2a2a30"));
+ if(n==="zombie")return`<path d="M-80-30L-70-80L-50-60L-40-95L-15-70L5-100L20-72L45-92L50-62L75-75L80-30Q60-70 0-70Q-60-70-80-30Z" fill="${c.hair}" ${st()}/>`;
+ return"";
+}
+const phones=col=>`<path d="M-92 0Q-98-122 0-122Q98-122 92 0" fill="none" stroke="${O}" stroke-width="18"/><path d="M-92 0Q-98-122 0-122Q98-122 92 0" fill="none" stroke="${col}" stroke-width="10"/><rect x="-112" y="-30" width="36" height="66" rx="15" fill="${col}" ${st()}/><rect x="76" y="-30" width="36" height="66" rx="15" fill="${col}" ${st()}/>`;
+function face(c,o,kid,z){
+ const em=o.em||"n",b=kid?1.12:1;let s="";
+ let rx=19*b,ry=23*b,pr=10*b;if(em==="fear"||em==="shock"){rx=21*b;ry=28*b;pr=6.5*b}
+ for(const k of[-1,1]){const x=k*33,y=-4;
+  if(o.blink&&em!=="blank")s+=`<path d="M${x-rx} ${y}Q${x} ${y+9} ${x+rx} ${y}" fill="none" ${st(5)}/>`;
+  else if(em==="blank"||z)s+=`<ellipse cx="${x}" cy="${y+30}" rx="${rx}" ry="8" fill="#5f6d78" opacity=".45"/><circle cx="${x}" cy="${y}" r="${rx+10}" fill="#d8ffe8" opacity=".25"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#f2fff6" ${st()}/>`;
+  else{s+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" ${st()}/><circle cx="${x+(o.look||0)*7}" cy="${y+2}" r="${pr}" fill="${O}"/><circle cx="${x+(o.look||0)*7+3}" cy="${y-3}" r="${pr*.32}" fill="#fff"/>`;
+   if(em==="sad")s+=`<path d="M${x-rx-3} ${y-ry-4}H${x+rx+3}V${y-ry*.25+k*-4*0}L${x-rx-3} ${y-ry*.25}Z" fill="${c.skin}"/><path d="M${x-rx} ${y-ry*.25}H${x+rx}" ${st(4)}/>`;
+   if(em==="angry")s+=`<path d="M${x-rx-3} ${y-ry-4}H${x+rx+3}V${y-ry*(k<0?.7:.1)}L${x-rx-3} ${y-ry*(k<0?.1:.7)}Z" fill="${c.skin}"/><path d="M${x-rx} ${y-ry*(k<0?.1:.7)}L${x+rx} ${y-ry*(k<0?.7:.1)}" ${st(4)}/>`;
+  }
+  const B={n:[-40,-43],fear:[-56,-46],shock:[-60,-58],sad:[-52,-38],angry:[-28,-48],happy:[-48,-46],blank:[-38,-38]}[em]||[-40,-43];
+  s+=`<path d="M${k*14} ${B[0]}Q${k*32} ${(B[0]+B[1])/2-5} ${k*52} ${B[1]}" fill="none" stroke="${z?"#3d423c":"#3a2418"}" stroke-width="7" stroke-linecap="round"/>`;
+ }
+ if(!z&&em!=="blank")s+=`<circle cx="-50" cy="28" r="13" fill="#ff7f7f" opacity=".35"/><circle cx="50" cy="28" r="13" fill="#ff7f7f" opacity=".35"/>`;
+ s+=`<path d="M-3 14Q9 22-1 29" fill="none" ${st(3)}/>`;
+ const t=o.talk||0;
+ if(t>.05)s+=`<ellipse cy="50" rx="15" ry="${4+13*t}" fill="#5a1d24" ${st(3)}/>`;
+ else if(em==="blank"||z)s+=`<ellipse cy="54" rx="16" ry="${o.scream?26:18}" fill="#1a0c0e" ${st(3)}/>`;
+ else s+={happy:`<path d="M-30 36Q0 74 30 36Z" fill="#7a2630" ${st(3)}/><path d="M-14 54Q0 46 14 54Q0 64-14 54Z" fill="#ff8a8a"/>`,
+  sad:`<path d="M-20 54Q0 40 20 54" fill="none" ${st(4)}/>`,shock:`<ellipse cy="52" rx="14" ry="19" fill="#4a1a20" ${st(3)}/>`,
+  fear:`<path d="M-22 50q5.5-7 11 0t11 0t11 0t11 0" fill="none" ${st(4)}/>`,angry:`<path d="M-24 52L24 46" ${st(5)}/>`}[em]||`<path d="M-18 44Q0 54 18 44" fill="none" ${st(4)}/>`;
+ if(o.tears){const d=(o.tt||0)%1;for(const k of[-1,1])s+=`<path d="M${k*38} ${22+d*50}q-7 10 0 16q7-6 0-16Z" fill="#7fd0ff" ${st(2)} opacity="${1-d}"/>`}
+ if(o.blood)s+=`<path d="M-4 30Q-8 46-6 66" stroke="#c0182a" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+ return s;
+}
+function paper(p,c){
+ let inner="";
+ if(p.text){const L=p.text.split("|");inner=L.map((l,i)=>`<text x="0" y="${8+(i-(L.length-1)/2)*36}" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="34" fill="#1d2a6b">${esc(l)}</text>`).join("")}
+ else{const tw=`<path d="M-30 50L-10-45L10 50M-22 10H2M-10-45V-60" fill="none" stroke="#333" stroke-width="4"/>`,wv=`<path d="M-34-60a24 24 0 0 1 48 0M-48-60a38 38 0 0 1 76 0" fill="none" stroke="#e02424" stroke-width="4" transform="translate(-10 0)"/>`;
+  if(p.draw==="tower")inner=`<g transform="translate(-40 0)">${tw}${wv}</g>`+[20,55,90].map(x=>`<circle cx="${x}" cy="20" r="14" fill="none" stroke="#333" stroke-width="4"/><ellipse cx="${x}" cy="25" rx="5" ry="7" fill="#333"/><path d="M${x} 34v26" stroke="#333" stroke-width="4"/>`).join("");
+  if(p.draw==="stadium")inner=`<ellipse cy="40" rx="85" ry="22" fill="none" stroke="#333" stroke-width="4"/><g transform="translate(0 -10) scale(.8)">${tw}${wv}</g>`;
+  if(p.draw==="city")inner=`<path d="M-95 60V10H-70V-10H-45V25H-20V-20H5V60" fill="none" stroke="#333" stroke-width="4"/><g transform="translate(55 0)">${tw}${wv}</g>`}
+ return`<g transform="translate(0 222) rotate(-4)"><rect x="-110" y="-75" width="220" height="155" rx="5" fill="#fbfaf3" ${st()}/>${inner}</g><circle cx="-108" cy="62" r="21" fill="${c.skin}" ${st()} transform="translate(0 222)"/><circle cx="108" cy="52" r="21" fill="${c.skin}" ${st()} transform="translate(0 222)"/>`;
+}
+function person(n,o){
+ const c={...CH[n]},cured=n==="zombie"&&o.cured,z=n==="zombie"&&!cured;
+ if(cured){c.skin="#f0c4a0";c.hair="#6b4a2f"}
+ let s=hairBack(n,c)+`<path d="M-26 50V125H26V50Z" fill="${c.skin}" ${st()}/>`+body(n,c);
+ s+=`<circle cx="-80" cy="8" r="15" fill="${c.skin}" ${st()}/><circle cx="80" cy="8" r="15" fill="${c.skin}" ${st()}/><ellipse rx="80" ry="92" fill="${c.skin}" ${st()}/>`;
+ if(z)s+=`<ellipse cx="-46" cy="32" rx="15" ry="9" fill="#7f9479" opacity=".7"/><path d="M38-58l12 18-6 16" stroke="#6f8468" stroke-width="3" fill="none"/>`;
+ s+=face(c,cured?{...o,em:"happy"}:o,!!c.kid,z)+hairFront(n,c,o);
+ if(o.paper)s+=paper(o.paper,c);
+ if(o.ear)s+=`<rect x="86" y="-30" width="15" height="42" rx="7" fill="${c.skin}" ${st()}/><circle cx="96" cy="26" r="22" fill="${c.skin}" ${st()}/>`;
+ return s;
+}
+function mini(x,y,s,t,seed,cured){
+ const r=rng(seed*97+13),coat=cured?["#d0705a","#5a8fd0","#e0b040","#6aa86a","#a070c0"][seed%5]:["#7d93b5","#8a8fa6","#6f86a0"][seed%3],skin=cured?"#f0c4a0":"#a9b9a2",sw=cured?0:Math.sin(t*2.2+seed)*4;
+ const eye=cured?`<circle cx="-9" cy="-122" r="4" fill="${O}"/><circle cx="9" cy="-122" r="4" fill="${O}"/><path d="M-9-108Q0-100 9-108" stroke="${O}" stroke-width="3" fill="none"/>`:`<circle cx="-9" cy="-122" r="6" fill="#eafff0"/><circle cx="9" cy="-122" r="6" fill="#eafff0"/><ellipse cx="0" cy="-104" rx="6" ry="8" fill="#1a0c0e"/>`;
+ return`<g transform="translate(${x|0} ${y|0}) scale(${s.toFixed(3)}) rotate(${sw.toFixed(1)})"><path d="M-32 0V-78Q-32-96-14-96H14Q32-96 32-78V0Z" fill="${coat}" ${st()}/><circle cy="-122" r="28" fill="${skin}" ${st()}/><path d="M-26-136Q-20-${150+(r()*8|0)} 0-151Q24-150 27-134" fill="${cured?"#6b4a2f":"#4b4f4a"}" ${st(3)}/>${eye}</g>`;
+}
+function crowd(n,y0,y1,s0,s1,t,seed,cured,dx=0){
+ const r=rng(seed),a=[];for(let i=0;i<n;i++)a.push([r()*600-30+dx,y0+r()*(y1-y0),i]);a.sort((p,q)=>p[1]-q[1]);
+ return a.map(([x,y,i])=>mini(x,y,s0+(s1-s0)*(y-y0)/Math.max(1,y1-y0),t,i+seed,cured)).join("");
+}
+function rings(x,y,R,t,col,n=4,sp=.55){let s="";for(let i=0;i<n;i++){const f=(t*sp+i/n)%1;s+=`<circle cx="${x}" cy="${y}" r="${(f*R).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(8*(1-f)+1).toFixed(1)}" opacity="${(1-f).toFixed(2)}"/>`}return s}
+function city(seed,base,hmin,hmax,col,win,wc="#ffd36b"){const r=rng(seed);let s="",x=-10;while(x<560){const w=50+r()*80,h=hmin+r()*(hmax-hmin);s+=`<rect x="${x|0}" y="${base-h|0}" width="${w|0}" height="${h|0}" fill="${col}"/>`;
+ for(let y=base-h+16;y<base-20;y+=30)for(let wx=x+10;wx<x+w-14;wx+=20)if(r()<win)s+=`<rect x="${wx|0}" y="${y|0}" width="10" height="14" fill="${wc}"/>`;x+=w+4}return s}
+function tower(x,base,h,col,t){const tp=base-h;let s=`<g stroke="${col}" stroke-width="6" fill="none"><path d="M${x-55} ${base}L${x-6} ${tp}M${x+55} ${base}L${x+6} ${tp}"/>`;
+ for(let i=1;i<8;i++){const y=base-h*i/8,w=55-49*i/8,w2=55-49*(i-1)/8,y2=base-h*(i-1)/8;s+=`<path d="M${x-w} ${y}H${x+w}M${x-w2} ${y2}L${x+w} ${y}M${x+w2} ${y2}L${x-w} ${y}" stroke-width="3"/>`}
+ return s+`<path d="M${x} ${tp}v-50"/></g><circle cx="${x}" cy="${tp-52}" r="${t%1.4<.7?9:5}" fill="#ff3b3b"/>`+(t%1.4<.7?`<circle cx="${x}" cy="${tp-52}" r="26" fill="#ff3b3b" opacity=".25"/>`:"")}
+const stars=(n,h,seed)=>{const r=rng(seed);let s="";for(let i=0;i<n;i++)s+=`<circle cx="${r()*540|0}" cy="${r()*h|0}" r="${(r()*1.5+.5).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.3).toFixed(2)}"/>`;return s};
+const sky=(a,b)=>`<defs><linearGradient id="sk" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="540" height="960" fill="url(#sk)"/>`;
+function street(t,o){
+ let s=sky("#0a1430","#24365f")+stars(50,380,4)+`<circle cx="440" cy="150" r="36" fill="#f4ecc8"/><circle cx="452" cy="142" r="30" fill="#0f1b3d" opacity=".25"/>`;
+ s+=city(7,660,220,460,"#17213d",o.dark?.03:.3);
+ if(o.tower)s+=tower(o.tower===2?300:410,660,o.tower===2?560:440,"#0d152b",t);
+ s+=city(19,720,110,280,"#222c4c",o.dark?.04:.4)+`<rect y="720" width="540" height="240" fill="#171b2b"/><rect y="716" width="540" height="22" fill="#2a3045"/><path d="M0 860H540" stroke="#4a5068" stroke-width="7" stroke-dasharray="44 34"/>`;
+ for(const x of[60,480])s+=`<rect x="${x-5}" y="470" width="10" height="250" fill="#2e3550" ${st(3)}/><rect x="${x-24}" y="458" width="48" height="16" rx="6" fill="#2e3550" ${st(3)}/>`+(o.dark?"":`<circle cx="${x}" cy="480" r="60" fill="#ffe7a0" opacity=".18"/><circle cx="${x}" cy="476" r="9" fill="#fff3c4"/>`);
+ if(o.crowd)s+=crowd(o.crowd,700,960,.35,1.05,t,o.crowd,o.cured);
+ return[s,""];
+}
+function amb(t,o){
+ const[b]=street(t,{...o,crowd:o.crowd});
+ let s=b+`<path fill-rule="evenodd" d="M0 0H540V960H0ZM70 150H470Q490 150 490 170V500Q490 520 470 520H70Q50 520 50 500V170Q50 150 70 150Z" fill="#2b3242"/><path d="M70 150H470Q490 150 490 170V500Q490 520 470 520H70Q50 520 50 500V170Q50 150 70 150Z" fill="none" stroke="#11151f" stroke-width="12"/><rect x="230" y="40" width="80" height="22" rx="8" fill="#fff8dd" opacity=".7"/><path d="M0 560H540" stroke="#3a4357" stroke-width="6"/>`;
+ const on=o.sig?((t*4|0)%2?"#ff3b3b":"#7a1010"):"#4dff9a";
+ const f=`<path d="M0 840Q270 800 540 840V960H0Z" fill="#1d222c" ${st(5)}/><rect x="30" y="868" width="160" height="60" rx="10" fill="#0c0f15" ${st(4)}/><text x="110" y="910" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="28" fill="${on}">${o.sig?"!!!!!":"101.7"}</text><circle cx="230" cy="898" r="14" fill="#3a4152" ${st(3)}/>`;
+ return[s,f];
+}
+function parking(t,o){
+ const fl=o.dark?(Math.sin(t*23)>.6?.9:.15):1;
+ let s=sky("#59606c","#3a3f48")+`<rect width="540" height="120" fill="#2d3139"/>`;
+ for(const x of[90,270,450])s+=`<rect x="${x-50}" y="96" width="100" height="14" rx="6" fill="#eaf4ff" opacity="${fl}"/><path d="M${x-50} 110L${x-140} 420H${x+140}L${x+50} 110Z" fill="#eaf4ff" opacity="${.07*fl}"/>`;
+ for(const x of[10,470])s+=`<rect x="${x}" y="110" width="60" height="660" fill="#7b828d" ${st(4)}/>`+[0,1,2,3].map(i=>`<path d="M${x} ${690+i*20}l60-20v14l-60 20Z" fill="#f2c230"/>`).join("");
+ if(o.wall)s+=`<g stroke="#f4f4ee" stroke-width="5" fill="none" opacity=".85"><path d="M370 520L405 300L440 520M380 440H430M405 300V270"/><path d="M380 270a25 25 0 0 1 50 0M366 262a40 40 0 0 1 78 0" stroke="#ff6a6a"/>${[460,500].map(x=>`<circle cx="${x}" cy="480" r="16"/><ellipse cx="${x}" cy="485" rx="5" ry="7"/><path d="M${x} 496v40"/>`).join("")}</g>`;
+ s+=`<rect y="770" width="540" height="190" fill="#33373e"/><path d="M120 770L60 960M300 770L300 960M480 770L540 960" stroke="#e8d36a" stroke-width="8"/>`;
+ if(o.dark)s+=`<rect width="540" height="960" fill="#05070c" opacity=".55"/><path d="M270 960L60 300H480Z" fill="#fff6d0" opacity=".14"/>`;
+ return[s,""];
+}
+function bunker(t,o){
+ let s=sky("#3c4a3f","#2a352c");for(let x=0;x<540;x+=90)s+=`<path d="M${x} 0V800" stroke="#33402f" stroke-width="5"/>`;
+ s+=`<rect x="170" y="60" width="200" height="130" fill="#d9cfa5" ${st(4)} transform="rotate(-2 270 125)"/><path d="M190 100Q240 80 270 130T350 110M200 160L340 150" stroke="#8a6f40" stroke-width="4" fill="none"/><circle cx="300" cy="118" r="7" fill="#e02424"/>`;
+ for(const x of[10,400]){s+=`<rect x="${x}" y="230" width="130" height="16" fill="#5a4a36" ${st(3)}/><rect x="${x}" y="430" width="130" height="16" fill="#5a4a36" ${st(3)}/>`;
+  for(const y of[160,360]){const lit=o.sig?((t*3|0)%2?"#ff3b3b":"#ffb347"):"#ffb347";s+=`<rect x="${x+8}" y="${y}" width="114" height="70" rx="6" fill="#262d27" ${st(3)}/><rect x="${x+18}" y="${y+12}" width="50" height="22" fill="${lit}" opacity=".85"/><circle cx="${x+92}" cy="${y+24}" r="11" fill="#b8b8a0" ${st(2)}/><circle cx="${x+40}" cy="${y+52}" r="7" fill="#b8b8a0"/><circle cx="${x+70}" cy="${y+52}" r="7" fill="#b8b8a0"/>`}}
+ s+=`<path d="M120 0Q130 70 110 120M150 0Q140 50 160 90M410 0Q400 60 420 110" stroke="#151a16" stroke-width="7" fill="none"/><path d="M270 0V40" stroke="#151a16" stroke-width="5"/><path d="M240 40H300L290 60H250Z" fill="#555" ${st(3)}/><path d="M250 60L110 800H430L290 60Z" fill="#fff3c4" opacity=".1"/><rect y="800" width="540" height="160" fill="#202720"/>`;
+ return[s,""];
+}
+function roofs(t,o){
+ let s=sky("#070d22","#1b2a50")+stars(80,450,9)+`<circle cx="100" cy="130" r="30" fill="#f4ecc8"/>`+city(31,640,120,300,"#121a33",.25);
+ s+=`<path d="M180 640L360 640L540 960H0Z" fill="#20283f"/>`;
+ const r=rng(5);for(let i=0;i<60;i++){const f=((t*.06+r())%1),y=640+f*f*320,x=270+(r()-.5)*(180+f*520);s+=mini(x,y,.08+f*.3,t,i,0)}
+ s+=`<path d="M0 760L540 700V960H0Z" fill="#141a2b" ${st(5)}/><rect x="410" y="610" width="50" height="110" fill="#2a2f40" ${st(4)}/><path d="M60 740V600M40 620H80M45 650H75" stroke="#2a2f40" stroke-width="6"/>`;
+ return[s,""];
+}
+function stadiumBg(t,o,mini2){
+ let s=sky("#070b18","#18213a")+stars(40,250,12);
+ for(const x of[40,500])s+=`<rect x="${x-6}" y="140" width="12" height="400" fill="#2a3250"/><rect x="${x-40}" y="110" width="80" height="44" rx="6" fill="#fffbe6" ${st(4)}/><circle cx="${x}" cy="132" r="80" fill="#fffbe6" opacity=".15"/><path d="M${x-40} 154L${x<270?x+260:x-480} 900H${x<270?x+480:x-260}L${x+40} 154Z" fill="#fffbe6" opacity=".06"/>`;
+ s+=`<path d="M-20 560Q270 300 560 560V700H-20Z" fill="#232b44" ${st(4)}/>`;
+ const r=rng(3);for(let i=0;i<180;i++){const a=r(),y=400+r()*200;if(y>560-Math.cos((a-.5)*2.4)*180*0)s+=`<circle cx="${a*540|0}" cy="${y|0}" r="2.5" fill="#3d4870"/>`}
+ s+=`<ellipse cx="270" cy="800" rx="420" ry="220" fill="#2e7a3f" ${st(5)}/>`+[0,1,2,3].map(i=>`<ellipse cx="270" cy="800" rx="${400-i*90}" ry="${210-i*48}" fill="none" stroke="#358a48" stroke-width="16"/>`).join("");
+ s+=`<rect x="235" y="560" width="70" height="56" fill="#3a3448" ${st(4)}/><rect x="245" y="570" width="50" height="22" fill="#fff6c8"/>`;
+ let cr="";for(let y=640;y<960;y+=(y-600)/5+8)for(let x=-20,i=0;x<560;x+=(y-560)/4+8,i++)if(!(y<700&&Math.abs(x-270)<50))cr+=mini(x+((y|0)%2)*10,y,(y-560)/420,t,i+(y|0),o.cured);
+ return[s+cr,""];
+}
+function booth(t,o){
+ let s=sky("#2c2836","#1f1c27")+`<rect x="30" y="140" width="480" height="380" rx="10" fill="#0a0f1c" ${st(8)}/><clipPath id="win"><rect x="34" y="144" width="472" height="372" rx="8"/></clipPath><g clip-path="url(#win)"><g transform="translate(30 140) scale(.89 .4)">${stadiumBg(t,o)[0]}</g></g><path d="M270 140V520M30 330H510" stroke="#1f1c27" stroke-width="8"/>`;
+ s+=`<rect x="170" y="50" width="200" height="56" rx="10" fill="${(t*2|0)%2?"#ff3b3b":"#c41e1e"}" ${st(4)}/><text x="270" y="88" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="26" fill="#fff">В ЭФИРЕ</text>`;
+ const f=`<path d="M0 830H540V960H0Z" fill="#3a3442" ${st(5)}/>`+[60,110,160,380,430,480].map((x,i)=>`<circle cx="${x}" cy="880" r="14" fill="${i%2?"#ffd21f":"#4dff9a"}" ${st(3)}/>`).join("")+`<rect x="215" y="860" width="110" height="40" rx="6" fill="${o.sig>1?"#ff3b3b":"#8a2020"}" ${st(4)}/><path d="M520 830L470 700L420 680" stroke="#222" stroke-width="10" fill="none"/><rect x="390" y="650" width="44" height="70" rx="22" fill="#333" ${st(4)} transform="rotate(-20 412 685)"/>`;
+ return[s,f];
+}
+function stairs(t,o){
+ const p=.5+.5*Math.sin(t*5);let s=sky("#1a0d12","#3a1218");
+ for(let i=-3;i<6;i++)s+=`<path d="M${i*130} 960L${i*130+400} 0" stroke="#2a161c" stroke-width="16"/><path d="M${i*130+400} 960L${i*130} 0" stroke="#24131a" stroke-width="10"/>`;
+ let d="M-20 960";for(let i=0;i<9;i++)d+=" l70 0 l0 -60";s+=`<path d="${d}" stroke="#5a6068" stroke-width="12" fill="none"/><path d="M0 860L540 400" stroke="#7a8088" stroke-width="6"/>`;
+ s+=`<circle cx="430" cy="90" r="${70+30*p}" fill="#ff2a2a" opacity="${.25+.2*p}"/><circle cx="430" cy="90" r="20" fill="#ff5a5a" ${st(4)}/>`;
+ return[s,""];
+}
+function top(t,o){
+ let s=sky("#0b1a3a","#2c3f6e")+stars(90,500,21);const r=rng(8);
+ s+=`<rect y="640" width="540" height="320" fill="#0a1224"/>`;for(let i=0;i<160;i++)s+=`<circle cx="${r()*540|0}" cy="${640+r()*300|0}" r="${(r()*2+1).toFixed(1)}" fill="${o.mute?"#ffe9a8":"#ffd36b"}" opacity="${(r()*.7+.3).toFixed(2)}"/>`;
+ s+=`<path d="M0 0L130 960M540 0L410 960M0 320H540M0 640H540" stroke="#121d36" stroke-width="22"/>`;
+ const f=`<path d="M40 830H500L520 960H20Z" fill="#2a3140" ${st(5)}/><circle cx="270" cy="895" r="${o.press?34:38}" fill="${o.press?"#a01818":"#e02424"}" ${st(5)}/>`+[90,140,400,450].map(x=>`<rect x="${x-18}" y="870" width="36" height="20" rx="4" fill="#4dff9a" opacity=".8"/>`).join("");
+ return[s,f];
+}
+function morning(t,o){
+ let s=sky("#ffd8a8","#a6dbe8")+`<circle cx="420" cy="170" r="90" fill="#fff1b8" opacity=".5"/><circle cx="420" cy="170" r="54" fill="#fff6d0"/>`;
+ for(const[x,y]of[[90,120],[260,210]])s+=`<g fill="#fff" opacity=".9"><circle cx="${x}" cy="${y}" r="28"/><circle cx="${x+30}" cy="${y-12}" r="34"/><circle cx="${x+64}" cy="${y}" r="26"/></g>`;
+ s+=city(7,700,220,440,"#e8b7a0",.3,"#9fd0e8")+city(19,740,140,300,"#9fc5c0",.3,"#e8f6ff");
+ for(const x of[40,500])s+=`<rect x="${x-8}" y="640" width="16" height="100" fill="#7a5a3a"/><circle cx="${x}" cy="620" r="52" fill="#5fae5a" ${st(4)}/>`;
+ s+=`<rect y="740" width="540" height="220" fill="#6c7a80"/><rect y="736" width="540" height="22" fill="#b9c2c6"/><path d="M0 860H540" stroke="#eef2f4" stroke-width="7" stroke-dasharray="44 34"/>`;
+ if(o.amb)s+=`<g transform="translate(20 640)"><rect width="230" height="120" rx="14" fill="#f4f6f8" ${st(4)}/><rect y="62" width="230" height="16" fill="#d33"/><rect x="150" y="14" width="70" height="40" rx="6" fill="#9fd0e8" ${st(3)}/><circle cx="50" cy="122" r="22" fill="#222"/><circle cx="185" cy="122" r="22" fill="#222"/></g>`;
+ if(o.crowd)s+=crowd(o.crowd,720,960,.4,1,t,o.crowd,1);
+ return[s,""];
+}
+function endBg(t,o){return[sky("#0a0f1f","#1a1030")+rings(270,470,620,t,"#ff3b3b",5,.35),""]}
+const BG={street,amb,parking,bunker,roofs,stadium:stadiumBg,booth,stairs,top,morning,end:endBg};
+
+const P=[
+{name:"ЭФИР",sub:"Ночь, когда город замолчал",sc:[
+ {k:"cover",bg:"street",tower:1,ch:[["vera","c",{em:"n"}]]},
+ {bg:"amb",ch:[["vera","c",{em:"n",look:.4}]],cap:"Фельдшер *Вера* едет домой после ночной смены."},
+ {bg:"amb",ch:[["vera","c",{em:"happy"}]],cap:"По радио — тёплый голос ведущего: «Ночная музыка для тех, *кто не спит*»."},
+ {bg:"amb",sig:1,gl:1,src:[110,898],ch:[["vera","c",{em:"shock"}]],cap:"И вдруг музыка *обрывается*. Вместо неё — тонкий *писк*."},
+ {bg:"street",dark:1,ch:[["vera","c",{em:"fear",look:-.6}]],cap:"Вера выключает радио… и на всей улице *гаснет свет*."},
+ {bg:"street",dark:1,ch:[["vera","l",{em:"fear",talk:1,look:1}],["zombie","r",{em:"blank"}]],cap:"Посреди дороги стоит мужчина в пижаме. «Вам *плохо?*»"},
+ {bg:"street",dark:1,sig:1,gl:1,tw:1,src:[270,470],ch:[["zombie","c",{em:"blank",scream:1}]],cap:"Он поворачивается. *Пустые глаза*. А изо рта — тот же писк."},
+ {bg:"street",dark:1,crowd:16,ch:[["vera","c",{em:"fear",look:.8}]],cap:"В окнах, на балконах, на улице — все поворачиваются *к ней*."},
+ {bg:"amb",ch:[["vera","c",{em:"fear",look:-1}]],cap:"Вера прыгает в машину. А на заднем сиденье…"},
+ {bg:"amb",ch:[["lisa","c",{em:"n",paper:{text:"ОНИ МЕНЯ|НЕ ВИДЯТ?"}}]],cap:"…сидит *девочка* с запиской в руках.",low:1},
+ {bg:"street",dark:1,tw:1,crowd:22,ch:[["lisa","c",{em:"n",look:-.5}]],cap:"Толпа проходит мимо. Девочку они *не замечают*."},
+ {bg:"amb",ch:[["vera","l",{em:"shock",talk:1,look:1}],["lisa","r",{em:"sad",look:-1}]],cap:"«Почему тебя *не трогают?*»"},
+ {bg:"amb",tw:1,ch:[["lisa","c",{em:"sad",ear:1}]],cap:"Лиза показывает на ухо. Она *не слышит*. Никогда не слышала."},
+ {k:"end",lines:["ЧАСТЬ 2","*ТИШИНА*"],small:"Подпишись, чтобы не пропустить"}]},
+{name:"ТИШИНА",sub:"Выживают те, кто не слышит",sc:[
+ {k:"cover",bg:"parking",ch:[["lisa","c",{em:"n"}]]},
+ {bg:"parking",ch:[["vera","c",{em:"sad"}]],cap:"Подземная парковка. Здесь *тихо*. Пока что."},
+ {bg:"parking",wall:1,ch:[["lisa","l",{em:"happy",look:1}]],cap:"Лиза рисует на стене вышку и людей с *открытыми ртами*."},
+ {bg:"parking",ch:[["vera","c",{em:"n",talk:1}]],cap:"«Они идут на звук. Значит, *молчим*»."},
+ {bg:"parking",dark:1,gl:1,ch:[["gordey","c",{em:"n"}]],cap:"Из темноты — луч фонаря. Человек в *армейских наушниках*."},
+ {bg:"bunker",ch:[["gordey","c",{em:"angry",talk:1}]],cap:"«Это не вирус. Это *сигнал*. Три минуты — и тебя больше нет»."},
+ {bg:"bunker",ch:[["vera","c",{em:"fear",talk:1}]],cap:"«Я слышала его. *Секунды две*»."},
+ {bg:"bunker",ch:[["gordey","c",{em:"sad",talk:1}]],cap:"«Тогда не слушай ничего громкого. *Особенно свой крик*»."},
+ {bg:"bunker",sig:1,src:[75,195],ch:[["vera","c",{em:"shock",look:-1}]],cap:"Оживает рация: «Всем выжившим — на *стадион*. Там безопасно»."},
+ {bg:"bunker",ch:[["vera","c",{em:"happy",talk:1}]],cap:"Вера впервые улыбается: «Там люди. *Идём!*»"},
+ {bg:"bunker",tw:1,ch:[["lisa","c",{em:"fear",paper:{draw:"stadium"}}]],cap:"Но Лиза показывает рисунок: стадион… и *вышку с сигналом*.",low:1},
+ {bg:"bunker",tw:1,gl:1,ch:[["gordey","c",{em:"angry",talk:1}]],cap:"«Он не спасает людей. Он их *собирает*»."},
+ {k:"end",lines:["ЧАСТЬ 3","*СТАДИОН*"],small:"Подпишись, чтобы не пропустить"}]},
+{name:"СТАДИОН",sub:"Ловушка для выживших",sc:[
+ {k:"cover",bg:"stadium",ch:[["kirill","c",{em:"happy"}]]},
+ {bg:"roofs",ch:[["vera","l",{em:"fear",look:1}],["gordey","r",{em:"n",look:-1}]],cap:"Втроём — по крышам. Внизу тысячи «Слушателей» идут *в одну сторону*."},
+ {bg:"roofs",ch:[["vera","c",{em:"sad",blood:1}]],cap:"У Веры идёт кровь из носа. Две секунды сигнала *не прошли бесследно*."},
+ {bg:"stadium",cap:"Стадион. Тысячи людей стоят *ровными рядами*. Как на концерте."},
+ {bg:"booth",sig:1,src:[270,440],ch:[["kirill","c",{em:"happy",talk:1}]],cap:"В рубке — ведущий *Кирилл*. Живой. В наушниках."},
+ {bg:"booth",tw:1,ch:[["kirill","c",{em:"happy",talk:1}]],cap:"«Они не ссорятся. Не болеют. Не боятся. Я их не убил — *я их выключил*»."},
+ {bg:"booth",ch:[["vera","c",{em:"angry",talk:1}]],cap:"«Ты *сошёл с ума!*»"},
+ {bg:"booth",tw:1,gl:1,ch:[["gordey","c",{em:"sad",phones:false}]],cap:"Гордей снимает наушники. За ухом — *шрам*."},
+ {bg:"booth",ch:[["gordey","c",{em:"sad",phones:false,talk:1}]],cap:"«Это я создал частоту. И у неё есть *обратная*»."},
+ {bg:"booth",ch:[["kirill","c",{em:"angry",talk:1}]],cap:"«Обратная частота *сожжёт слух* всем, кто в сознании»."},
+ {bg:"booth",ch:[["vera","l",{em:"sad",look:1}],["lisa","r",{em:"n",look:-1}]],cap:"Вера смотрит на Лизу. Единственную, кто *ничего не слышит*."},
+ {bg:"stadium",sig:2,gl:1,src:[270,580],cap:"Кирилл жмёт кнопку. Сигнал *в десять раз громче*."},
+ {bg:"street",dark:1,tw:1,sig:1,src:[270,460],ch:[["zombie","cl",{em:"blank",scream:1}],["zombie","cr",{em:"blank"}]],cap:"И тысячи голов *разом* поворачиваются к ним."},
+ {k:"end",lines:["ФИНАЛ","*ПОСЛЕДНЯЯ*","*ЧАСТОТА*"],small:"Подпишись, чтобы не пропустить"}]},
+{name:"ПОСЛЕДНЯЯ ЧАСТОТА",sub:"Цена тишины",sc:[
+ {k:"cover",bg:"stairs",ch:[["lisa","c",{em:"fear"}]]},
+ {bg:"stadium",ch:[["gordey","c",{em:"angry",phones:false,talk:1}]],cap:"«Бегите! Это *моя ошибка*, не ваша»."},
+ {bg:"stadium",cap:"Гордей включает музыку на полную и *уводит толпу* за собой."},
+ {bg:"street",tower:2,dark:1,ch:[["vera","l",{em:"fear",look:1}],["lisa","r",{em:"fear",look:-1}]],cap:"Вера и Лиза бегут к *телевышке*."},
+ {bg:"stairs",sig:1,src:[430,90],ch:[["vera","c",{em:"sad"}]],cap:"Лифт не работает. Чем выше — тем *громче сигнал*."},
+ {bg:"stairs",tw:1,gl:1,sig:1,src:[430,90],ch:[["vera","c",{em:"blank"}]],cap:"Сотый пролёт. Глаза Веры *стекленеют*."},
+ {bg:"stairs",ch:[["lisa","c",{em:"fear"}]],cap:"Лиза не убегает."},
+ {bg:"stairs",ch:[["lisa","c",{em:"sad",talk:1}]],cap:"Она прикладывает ладонь Веры к горлу и впервые в жизни говорит: «*Ве-ра*»."},
+ {bg:"stairs",ch:[["vera","c",{em:"sad",tears:1}]],cap:"Вибрация возвращает её. Вера *снова здесь*."},
+ {bg:"top",ch:[["vera","c",{em:"n",look:.5}]],cap:"Вершина. Кто нажмёт кнопку — *потеряет слух*."},
+ {bg:"top",ch:[["lisa","c",{em:"happy",paper:{text:"МНЕ НИКОГДА|НЕ ГРОМКО"}}]],cap:"Лиза пишет: «Мне *никогда* не громко»."},
+ {bg:"top",sig:3,mute:1,press:1,src:[270,895],ch:[["lisa","c",{em:"happy"}]],cap:"Она нажимает кнопку. *Тишина*."},
+ {bg:"morning",crowd:14,ch:[["gordey","c",{em:"happy",phones:false}]],cap:"Город просыпается. Люди обнимаются. Гордей — *жив*."},
+ {bg:"morning",amb:1,ch:[["vera","l",{em:"happy",look:1}],["lisa","r",{em:"happy",look:-1}]],cap:"Через месяц. Вера плохо слышит. Они говорят *жестами*."},
+ {bg:"morning",tw:1,gl:1,sig:1,src:[270,700],ch:[["lisa","c",{em:"fear",look:-1}]],cap:"Но Лиза чувствует в радио *знакомый ритм*…"},
+ {bg:"morning",ch:[["lisa","c",{em:"n",paper:{draw:"city"}}]],cap:"И рисует *другой город*. С другой вышкой.",low:1},
+ {k:"end",lines:["Сигнал никогда","не выключается.","Его просто","*перестают слышать*."],small:"КОНЕЦ",fin:1}]}
+];
+const capLen=s=>(s.cap||"").length;
+const FILM=P.map(p=>{let t=0;const sc=p.sc.map(s=>{const d=s.k==="cover"?3.2:s.k==="end"?(s.fin?6:4):Math.min(7,Math.max(3.2,1.6+capLen(s)*.058));const o={...s,st:t,d};t+=d;return o});return{...p,sc,len:t}});
+
+function words(txt){const out=[];let on=false;for(const tk of txt.split(" ")){const n=(tk.match(/\*/g)||[]).length;out.push([tk.replace(/\*/g,""),on||n>0]);if(n%2)on=!on}return out}
+const MC=document.createElement("canvas").getContext("2d");
+const mw=(txt,fs)=>{MC.font=`900 ${fs}px Rubik`;return MC.measureText(txt).width+fs*.3};
+const fit=(txt,fs,max=490)=>{while(fs>14&&mw(txt,fs)>max)fs-=2;return fs};
+function caption(txt,lt,d,bottom){
+ const W=words(txt);let fs=40,L;
+ const wrap=()=>{const R=[[]];for(const w of W){const cur=R[R.length-1];if(cur.length&&mw(cur.map(x=>x[0]).concat(w[0]).join(" "),fs)>480)R.push([w]);else cur.push(w)}return R};
+ while(true){L=wrap();if(L.length<=3||fs<=28)break;fs-=4}
+ const step=Math.min(.2,d*.5/W.length),lh=fs*1.18;let i=0,s="";
+ L.forEach((ln,li)=>{const y=bottom-(L.length-1-li)*lh;s+=`<text x="270" y="${y.toFixed(1)}" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="${fs}" stroke="#000" stroke-width="${fs*.28}" stroke-linejoin="round" paint-order="stroke">`+
+  ln.map((w,j)=>{const a=lt>=.12+(i++)*step?1:0;return`<tspan fill="${w[1]?"#ffd21f":"#fff"}" fill-opacity="${a}" stroke-opacity="${a}">${esc(w[0])}${j<ln.length-1?" ":""}</tspan>`}).join("")+`</text>`});
+ return s;
+}
+const T=(x,y,fs,txt,fill="#fff",sw=.22,ff=FONT)=>(fs=fit(txt,fs),`<text x="${x}" y="${y}" text-anchor="middle" font-family="${ff}" font-weight="900" font-size="${fs}" fill="${fill}" stroke="#000" stroke-width="${fs*sw}" stroke-linejoin="round" paint-order="stroke">${esc(txt)}</text>`);
+function header(pi){return`<rect x="118" y="30" width="304" height="42" rx="10" fill="#ffd21f" stroke="#000" stroke-width="4"/><text x="270" y="60" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="22" fill="#111">ПОСЛЕДНЯЯ ЧАСТОТА</text>`+T(270,100,18,`ЧАСТЬ ${pi+1} · ${FILM[pi].name}`)}
+
+function frame(pi,t){
+ const F=FILM[pi];t=Math.max(0,Math.min(F.len-.001,t));let s=F.sc.find(x=>t<x.st+x.d)||F.sc[F.sc.length-1];const lt=t-s.st,d=s.d;
+ const[back,fore]=BG[s.k==="end"?"end":s.bg](t,s);
+ let ch="";for(const[n,pk,o]of(s.ch||[])){let[x,y,k]=POS[pk];if(CH[n].kid){k*=pk==="c"?.92:.82;y+=pk==="c"?25:55}
+  const seed=n.length*1.7+x/100,blink=(t+seed)%3.4<.13,talk=o.talk&&lt<d*.85?Math.abs(Math.sin(lt*11+seed))*(.6+.4*Math.sin(lt*3.1)):0,bob=Math.sin(t*2+seed)*2.5;
+  const sway=n==="zombie"?Math.sin(t*1.6+seed)*2:0;
+  ch+=`<g transform="translate(${x} ${(y+bob).toFixed(1)}) scale(${k}) rotate(${sway.toFixed(2)})">${person(n,{...o,blink,talk,tt:lt*.8})}</g>`}
+ const z=1+.05*lt/d,gl=s.gl&&lt<.9,r=rng((t*24|0)+7);let dx=0,dy=0;if(gl){dx=(r()-.5)*22;dy=(r()-.5)*12}
+ const cam=`translate(${(270+dx).toFixed(1)} ${(440+dy).toFixed(1)}) scale(${z.toFixed(4)}) translate(-270 -440)`;
+ let fx="";
+ if(s.sig&&s.k!=="end"){const[sx,sy]=s.src||[270,420];fx+=rings(sx,sy,s.sig>=2?900:520,lt,s.mute?"#ffffff":"#ff3b3b",s.sig>=2?6:4,s.sig>=2?.9:.55);if(!s.mute)fx+=`<rect width="540" height="960" fill="#ff1a1a" opacity="${(.06+.06*Math.sin(lt*9)).toFixed(3)}"/>`}
+ if(s.mute)fx+=`<rect width="540" height="960" fill="#fff" opacity="${Math.max(0,.7-lt*.5).toFixed(3)}"/>`;
+ if(gl)for(let i=0;i<6;i++)fx+=`<rect x="${(r()*-60)|0}" y="${r()*960|0}" width="660" height="${4+r()*26|0}" fill="${r()<.5?"#ff2a4a":"#2affe4"}" opacity=".35"/>`;
+ fx+=`<rect width="540" height="960" fill="url(#vg)"/>`;
+ let ui="";
+ if(s.k==="cover"){const p=Math.min(1,lt/.35),sc=(1.25-.25*p).toFixed(3),nm=F.name,fs=78;
+  ui=`<g transform="translate(270 210) scale(${sc}) translate(-270 -210)"><rect x="160" y="96" width="220" height="40" rx="9" fill="#ffd21f" stroke="#000" stroke-width="4"/><text x="270" y="125" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="20" fill="#111">МИНИ-СЕРИАЛ</text>${T(270,210,62,"ПОСЛЕДНЯЯ")}${T(270,280,62,"ЧАСТОТА")}</g>`+
+  `<g opacity="${Math.min(1,Math.max(0,(lt-.5)*3)).toFixed(2)}">${T(270,800,fs,nm,"#ff3b3b",.2)}<rect x="185" y="840" width="170" height="52" rx="10" fill="#e02424" stroke="#000" stroke-width="5"/><text x="270" y="878" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="30" fill="#fff">ЧАСТЬ ${pi+1}</text></g>`}
+ else if(s.k==="end"){const n=s.lines.length,fs=s.fin?44:70;ui=s.lines.map((l,i)=>{const w=words(l);const a=lt>.25+i*.35?1:0;return`<g opacity="${a}">${T(270,(480-(n-1)*fs*.6+i*fs*1.2).toFixed(0),fs,w.map(x=>x[0]).join(" "),w.some(x=>x[1])?"#ffd21f":"#fff")}</g>`}).join("")+
+  `<g opacity="${lt>1.4?1:0}">`+(s.fin?`<rect x="180" y="780" width="180" height="56" rx="10" fill="#e02424" stroke="#000" stroke-width="5"/><text x="270" y="820" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="32" fill="#fff">${s.small}</text>`:T(270,800,26,s.small,"#fff"))+`</g>`}
+ else{ui=header(pi)+(s.tw&&lt<1.6?`<g transform="translate(270 150) rotate(-4)"><rect x="-90" y="-24" width="180" height="46" rx="8" fill="#e02424" stroke="#000" stroke-width="4"/><text y="10" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="26" fill="#fff">ПОВОРОТ!</text></g>`:"")+caption(s.cap,lt,d,s.low?935:800)}
+ return`<svg viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="vg" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs><g transform="${cam}">${back}${ch}${fore}</g>${fx}${ui}</svg>`;
+}
+const stage=document.getElementById("st");
+window.FILM=FILM.map(p=>({name:p.name,len:p.len,sc:p.sc.map(s=>({st:s.st,d:s.d,k:s.k||"",sig:s.sig||0,tw:!!s.tw,gl:!!s.gl,mute:!!s.mute,bg:s.bg||"end"}))}));
+window.renderAt=(pi,t)=>{stage.innerHTML=frame(pi,t)};
+window.READY=Promise.all([document.fonts.load('900 40px Rubik','ЧАСТОТА частота AZ'),document.fonts.load('700 34px Caveat','ОНИ меня AZ')]).catch(()=>{});
+if(location.hash==="#export"){document.body.classList.add("x");READY.then(()=>renderAt(0,0))}
+else{
+ let pi=0,t=0,play=false,last=0,ac=null,drone=null,lastSc=-1;
+ try{pi=+localStorage.getItem("lf2-p")||0}catch(e){}
+ const $=id=>document.getElementById(id);
+ $("parts").innerHTML=FILM.map((p,i)=>`<button data-p="${i}">Часть ${i+1}. ${esc(p.name.charAt(0)+p.name.slice(1).toLowerCase())}<span>${esc(p.sub)}</span></button>`).join("");
+ const fmt=x=>`${x/60|0}:${String(x%60|0).padStart(2,"0")}`;
+ function tone(f,v,d,type="sine"){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(f<200)o.frequency.exponentialRampToValueAtTime(35,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
+ function cue(s){if(!ac)return;drone.gain.linearRampToValueAtTime(s.mute?0:s.bg==="morning"?.015:.05,ac.currentTime+.6);if(s.sig&&!s.mute)tone(3300,s.sig>1?.05:.025,s.sig>1?2.4:1.5);if(s.tw||s.k==="cover")tone(90,.5,1.2);if(s.gl)tone(180,.08,.4,"sawtooth")}
+ function draw(){const F=FILM[pi];stage.innerHTML=frame(pi,t);$("bar").style.width=(t/F.len*100).toFixed(2)+"%";$("tm").textContent=`Часть ${pi+1} · ${fmt(t)} / ${fmt(F.len)}`;
+  const k=F.sc.findIndex(x=>t<x.st+x.d);if(k!==lastSc){lastSc=k;if(play&&k>=0)cue(F.sc[k])}
+  document.querySelectorAll(".parts button").forEach(b=>b.classList.toggle("on",+b.dataset.p===pi))}
+ function loop(ts){if(play){t+=Math.min(.1,(ts-last)/1000);if(t>=FILM[pi].len){if(pi<3){pi++;t=0;lastSc=-1;try{localStorage.setItem("lf2-p",pi)}catch(e){}}else{t=FILM[pi].len-.01;setPlay(false)}}draw()}last=ts;requestAnimationFrame(loop)}
+ function setPlay(v){play=v;$("play").textContent=v?"❚❚ Пауза":"▶ Смотреть";lastSc=-1}
+ $("play").onclick=()=>setPlay(!play);stage.onclick=()=>setPlay(!play);
+ $("back").onclick=()=>{t=0;lastSc=-1;draw()};
+ $("parts").onclick=e=>{const b=e.target.closest("button");if(!b)return;pi=+b.dataset.p;t=0;lastSc=-1;try{localStorage.setItem("lf2-p",pi)}catch(er){}draw();setPlay(true)};
+ $("seek").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();t=(e.clientX-r.left)/r.width*FILM[pi].len;lastSc=-1;draw()};
+ $("snd").onclick=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();drone=ac.createGain();drone.gain.value=.04;for(const f of[55,82.4]){const o=ac.createOscillator();o.type="triangle";o.frequency.value=f;o.connect(drone);o.start()}drone.connect(ac.destination)}else if(ac.state==="running")ac.suspend();else ac.resume()}catch(e){$("snd").textContent="Звук недоступен";return}
+  setTimeout(()=>{const on=ac.state==="running";$("snd").textContent=on?"🔊 Звук вкл":"🔇 Звук выкл"},80)};
+ addEventListener("keydown",e=>{if(e.key===" "&&e.target===document.body){e.preventDefault();setPlay(!play)}});
+ READY.then(draw);draw();requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
