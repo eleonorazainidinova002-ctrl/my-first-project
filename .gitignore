@@ -1,2 +1,3 @@
 film/vo/*.wav
 __pycache__/
+film/vo/cache/

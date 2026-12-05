@@ -34,26 +34,32 @@ def segments(s, pi, name):
     return out
 
 ENGINE = os.environ.get("TTS_ENGINE", "edge")
-# голос: (голос Microsoft, скорость, высота)
-EDGE = {"narr": ("ru-RU-DmitryNeural", "+6%", "+0Hz"), "vera": ("ru-RU-SvetlanaNeural", "+4%", "+0Hz"),
-        "lisa": ("ru-RU-SvetlanaNeural", "-6%", "+45Hz"), "gordey": ("ru-RU-DmitryNeural", "-8%", "-18Hz"),
-        "kirill": ("ru-RU-DmitryNeural", "-2%", "+12Hz")}
+# голос: (голос Microsoft, темп, высота тона) — темп и высоту меняем сами через ffmpeg,
+# потому что сервис обрывает запросы с изменённой просодией
+EDGE = {"narr": ("ru-RU-DmitryNeural", 1.06, 1.0), "vera": ("ru-RU-SvetlanaNeural", 1.04, 1.0),
+        "lisa": ("ru-RU-SvetlanaNeural", 0.95, 1.22), "gordey": ("ru-RU-DmitryNeural", 0.93, 0.88),
+        "kirill": ("ru-RU-DmitryNeural", 0.98, 1.07)}
 
 def synth_edge(who, text):
-    v, rate, pitch = EDGE[who]
+    v, tempo, pitch = EDGE[who]
+    import hashlib
+    cache = os.path.join(VO, "cache"); os.makedirs(cache, exist_ok=True)
+    mp3 = os.path.join(cache, hashlib.md5(f"{v}|{text}".encode()).hexdigest() + ".mp3")
     tmp = os.path.join(VO, "_tmp.mp3"); tmp2 = os.path.join(VO, "_tmp2.wav")
-    cmd = ["edge-tts", "--voice", v, f"--rate={rate}", f"--pitch={pitch}", "--text", text, "--write-media", tmp]
+    cmd = ["edge-tts", "--voice", v, "--text", text, "--write-media", tmp]
     if os.environ.get("HTTPS_PROXY"): cmd[1:1] = ["--proxy", os.environ["HTTPS_PROXY"]]
     import time
-    time.sleep(0.8)  # не частить: сервис обрывает соединение при частых запросах
-    for attempt in range(15):
-        r = subprocess.run(cmd, capture_output=True)
-        if r.returncode == 0 and os.path.getsize(tmp) > 1000: break
-        time.sleep(min(30, 3 * (attempt + 1)))
-    else: raise RuntimeError(r.stderr.decode()[-500:])
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-ar", str(SR), "-ac", "1", tmp2], check=True)
+    if not os.path.exists(mp3):  # сервис часто обрывает соединение — повторяем, удачные фразы кэшируем
+        for attempt in range(40):
+            time.sleep(1 if attempt == 0 else min(15, 2 * attempt))
+            r = subprocess.run(cmd, capture_output=True)
+            if r.returncode == 0 and os.path.getsize(tmp) > 1000: os.replace(tmp, mp3); break
+        else: raise RuntimeError(r.stderr.decode()[-500:])
+    tmp = mp3
+    af = f"asetrate={int(24000 * pitch)},aresample={SR},atempo={tempo / pitch:.4f}"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", af, "-ac", "1", tmp2], check=True)
     with wave.open(tmp2) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
-    os.remove(tmp); os.remove(tmp2)
+    os.remove(tmp2)
     nz = np.nonzero(np.abs(x) > 0.01)[0]
     return x[max(0, nz[0] - 800): nz[-1] + 2000] if len(nz) else x
 
