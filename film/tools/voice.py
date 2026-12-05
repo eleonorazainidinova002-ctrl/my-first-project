@@ -45,10 +45,11 @@ def synth_edge(who, text):
     cmd = ["edge-tts", "--voice", v, f"--rate={rate}", f"--pitch={pitch}", "--text", text, "--write-media", tmp]
     if os.environ.get("HTTPS_PROXY"): cmd[1:1] = ["--proxy", os.environ["HTTPS_PROXY"]]
     import time
-    for attempt in range(10):
+    time.sleep(0.8)  # не частить: сервис обрывает соединение при частых запросах
+    for attempt in range(15):
         r = subprocess.run(cmd, capture_output=True)
         if r.returncode == 0 and os.path.getsize(tmp) > 1000: break
-        time.sleep(1.5 * (attempt + 1))
+        time.sleep(min(30, 3 * (attempt + 1)))
     else: raise RuntimeError(r.stderr.decode()[-500:])
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-ar", str(SR), "-ac", "1", tmp2], check=True)
     with wave.open(tmp2) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
