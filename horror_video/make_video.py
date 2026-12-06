@@ -5,6 +5,7 @@
 склейка — ffmpeg. Запуск:  python3 make_video.py  [выходной.mp4]
 """
 import math
+import os
 import subprocess
 import sys
 import textwrap
@@ -38,27 +39,38 @@ F_DIGIT = font(FONT_MONO, 220)
 TYPE_CPS = 30.0
 
 
-def scene_timing(s):
+VOICE = {}
+if (HERE / "voice" / "ch0.mp3").exists() and not os.environ.get("NOVOICE"):
+    from split_voice import scene_clips
+    VOICE = scene_clips()
+
+
+def scene_timing(i, s):
     kind = s.get("kind", "text")
     hold = s.get("hold", 0)
+    v = VOICE.get(i)
+    vlen = len(v) / SR if v is not None else 0
     if kind == "text":
-        typing = len(s["text"]) / TYPE_CPS
-        dur = 0.5 + typing + 1.6 + len(s["text"]) * 0.025 + hold + 0.5
+        cps = TYPE_CPS if v is None else max(12.0, len(s["text"]) / (vlen * 0.95))
+        s["_cps"] = cps
+        typing = len(s["text"]) / cps
+        if v is None:
+            dur = 0.5 + typing + 1.6 + len(s["text"]) * 0.025 + hold + 0.5
+        else:
+            dur = 0.5 + max(typing, vlen) + 1.1 + hold + 0.5
         return dur, 0.5 + typing
-    if kind == "part":
-        return 4.5 + hold, 0.3
-    if kind == "cliff":
-        return 3.5 + hold, 0.6
-    if kind == "end":
-        return 4.5 + hold, 0.5
-    return 4.0 + hold, 0.3  # title
+    base = {"part": 4.5, "cliff": 3.5, "end": 4.5}.get(kind, 4.0) + hold
+    reveal = {"cliff": 0.6, "end": 0.5}.get(kind, 0.3)
+    return max(base, 0.4 + vlen + 1.4), reveal
 
 
 timeline = []
 t = 0.0
-for s in SCENES:
-    dur, reveal = scene_timing(s)
+for i, s in enumerate(SCENES):
+    dur, reveal = scene_timing(i, s)
     timeline.append((t, dur, reveal, s))
+    if i in VOICE:
+        s["_voice_at"] = t + (0.5 if s.get("kind", "text") == "text" else 0.4)
     t += dur
 TOTAL = t
 NFRAMES = int(TOTAL * FPS)
@@ -319,6 +331,23 @@ for start, dur, reveal, s in timeline:
             GLITCHES.append(at)
 
 audio = np.tanh(audio * 1.2) * 0.85
+if VOICE:
+    voice = np.zeros(N, np.float32)
+    for i, s in enumerate(SCENES):
+        if i in VOICE:
+            clip = VOICE[i]
+            k = int(s["_voice_at"] * SR)
+            clip = clip[: N - k]
+            voice[k:k + len(clip)] += clip
+    peak = np.percentile(np.abs(voice[voice != 0]), 99.9) if voice.any() else 1
+    voice *= 0.8 / peak
+    room = voice.copy()  # лёгкое эхо подъезда
+    for d, g in ((0.07, 0.22), (0.16, 0.12), (0.29, 0.06)):
+        n = int(d * SR)
+        room[n:] += voice[:-n] * g
+    env_v = np.convolve(np.abs(voice), np.ones(SR // 5) / (SR // 5), "same")
+    duck = 1 - 0.45 * np.clip(env_v / (env_v.max() * 0.3 + 1e-9), 0, 1)
+    audio = np.tanh(audio * duck * 0.55 + room * 0.95) * 0.95
 wav_path = HERE / "_audio.wav"
 with wave.open(str(wav_path), "wb") as w:
     w.setnchannels(1)
@@ -350,7 +379,7 @@ def render_scene_frame(s, lt, dur, reveal):
 
     if kind == "text":
         full = wrap(s["text"])
-        nchar = int(max(0, lt - 0.5) * TYPE_CPS)
+        nchar = int(max(0, lt - 0.5) * s.get("_cps", TYPE_CPS))
         shown, count = [], 0
         for ch in full:
             if ch != "\n":
