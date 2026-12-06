@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const {spawn}=require('child_process');
   await p.goto('file://'+dir+'/scene.html?t=0');
   const total=await p.evaluate(()=>TOTAL);const n=Math.round(total*fps);
   const ff=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-i','-','-i',dir+'/narration.mp3',
-    '-c:v','libx264','-pix_fmt','yuv420p','-preset','medium','-crf','20','-c:a','aac','-b:a','160k','-movflags','+faststart','-t',String(total),dir+'/part1.mp4'],{stdio:['pipe','inherit','inherit']});
+    '-c:v','libx264','-pix_fmt','yuv420p','-preset','medium','-crf','20','-c:a','aac','-b:a','160k','-movflags','+faststart','-t',String(total),dir+'/'+(process.argv[3]||'part1.mp4')],{stdio:['pipe','inherit','inherit']});
   const t0=Date.now();
   for(let i=0;i<n;i++){
     await p.evaluate(t=>render(t),i/fps);

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Правила бабушки — Часть 2</title>
+<style>
+  html,body{margin:0;background:#000}
+  #stage{position:relative;width:540px;height:960px;overflow:hidden;background:#000;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif}
+  #stage svg{position:absolute;inset:0}
+  #cap{position:absolute;left:20px;right:20px;top:600px;text-align:center;font-weight:900;font-size:34px;line-height:1.1;color:#fff;text-transform:uppercase;letter-spacing:.5px;
+       -webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 3px 10px #000a}
+  #cap .r{color:#ff3b3b}
+  #rules{position:absolute;left:24px;right:24px;top:86px;background:#120d0cdd;border:1.5px solid #ffffff22;border-radius:12px;padding:10px 16px 12px;color:#f0e6dc;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:15px;display:none}
+  #rules .t{text-align:center;color:#ff8a8a;font-size:11px;letter-spacing:1.5px;margin-bottom:6px}
+  #rules div.i{margin:4px 0;opacity:.85}
+  #rules div.i.on{color:#ff4646;opacity:1}
+  #card{position:absolute;left:120px;right:120px;top:130px;background:#16161bee;border-radius:16px;padding:14px 10px;text-align:center;font-family:Arial,Helvetica,sans-serif;color:#fff;display:none;box-shadow:0 6px 24px #000a}
+  #card b{display:block;font-size:20px}
+  #card .red{color:#ff4b4b;font-size:13px;font-weight:700;margin-top:4px}
+  #card .g{color:#aaa;font-size:12px;margin-top:6px}
+  #end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;font-weight:900;text-transform:uppercase;text-align:center}
+  #end .a{font-size:29px;color:#ff3b3b;-webkit-text-stroke:0}
+  #end .b{font-size:20px;margin-top:12px;color:#ddd;letter-spacing:2px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" width="540" height="960" viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+      <radialGradient id="lamp"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      <radialGradient id="phone" cx=".5" cy=".3"><stop offset="0" stop-color="#9fc3ff" stop-opacity=".35"/><stop offset="1" stop-color="#9fc3ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1029"/><stop offset="1" stop-color="#2b3566"/></linearGradient>
+      <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <filter id="grain"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+    <g id="world"></g>
+    <rect width="540" height="960" filter="url(#grain)" opacity=".07"/>
+    <rect width="540" height="960" fill="url(#vig)"/>
+    <rect id="flash" width="540" height="960" fill="#fff" opacity="0"/>
+  </svg>
+  <div id="card"><b>Бабушка</b><div class="red">Нет сети</div><div class="g">Ближайший город · 40 км</div></div>
+  <div id="rules"><div class="t">ПРАВИЛА БАБУШКИ</div>
+    <div class="i" id="r1">1. СТУЧАТ В ОКНО — НЕ ПОДХОДИ</div>
+    <div class="i" id="r2">2. ЗОВУТ МОИМ ГОЛОСОМ — НЕ ОТВЕЧАЙ</div>
+    <div class="i" id="r3">3. СВЕТ НЕ ГАСИ ДО ПЕТУХОВ</div></div>
+  <div id="cap"></div>
+  <div id="badge" style="position:absolute;left:0;right:0;top:120px;text-align:center;font-weight:900;font-size:44px;color:#ff3b3b;-webkit-text-stroke:6px #000;paint-order:stroke fill;display:none">ЧАСТЬ 2</div>
+  <div id="end"><div class="a">Продолжение следует…</div><div class="b">Часть 3</div></div>
+</div>
+<script>
+/* ---------- слова озвучки (время из ElevenLabs) ---------- */
+const OFF = 1.0; // голос начинается через 1 секунду
+const WORDS = [["Я",.32,.48],["замер.",.64,1.44],["Стук",1.76,2],["повторился",2.08,2.8],["—",3.2,3.253],["громче.",3.307,3.8],
+["«Внучек,",4.467,5.2],["это",5.36,5.6],["я.",5.76,6.12],["Пусти",6.32,6.64],["погреться».",6.68,7.52],
+["Голос",7.92,8.24],["был",8.32,8.64],["точь-в-точь",8.72,9.36],["бабушкин.",9.4,10.267],["Даже",10.293,10.56],["кашель",10.64,11.04],["тот",11.08,11.28],["же.",11.36,11.72],
+["Я",12.16,12.24],["помнил",12.32,12.56],["второе",12.64,12.96],["правило",13.04,13.84],["—",13.86,13.88],["и",13.9,13.92],["молчал.",14,14.72],
+["Тогда",15.024,15.36],["за",15.68,15.76],["окном",15.84,16.08],["кто-то",16.16,16.48],["заплакал.",16.52,17.32],
+["Я",17.76,17.84],["посмотрел",17.893,18.32],["на",18.4,18.56],["бабушку.",18.6,19.36],["Она",19.6,19.76],["лежала",19.88,20.16],["неподвижно…",20.2,21.4],["слишком",21.44,21.84],["неподвижно.",21.92,23.08],
+["Я",23.12,23.2],["не",23.28,23.36],["слышал,",23.44,23.8],["как",23.84,23.92],["она",24.04,24.16],["дышит.",24.2,24.8],
+["Часы",25.12,25.44],["показывали",25.52,26.08],["три",26.16,26.32],["ночи.",26.4,27.08],["До",27.12,27.2],["петухов",27.24,27.76],["было",27.84,28],["ещё",28.12,28.28],["далеко.",28.32,29.135],
+["И",29.28,29.32],["тут",29.36,29.6],["лампа",29.68,29.92],["мигнула.",30,30.84],["Огонёк",30.88,31.24],["стал",31.28,31.52],["совсем",31.64,32],["маленьким.",32.04,32.92],
+["Я",32.96,33.04],["потянулся",33.12,33.6],["подкрутить",33.68,34.08],["фитиль…",34.16,34.967],
+["и",35.04,35.12],["бабушка",35.16,35.6],["на",35.64,35.68],["кровати",35.8,36.12],["сказала:",36.16,37.08],["«Не",37.12,37.2],["трогай",37.28,37.6],["лампу,",37.68,38.04],["внучек.",38.08,38.84],["Пусть",38.88,39.04],["погаснет».",39.12,39.96],
+["А",40.24,40.32],["за",40.4,40.44],["окном",40.48,40.88],["тот",40.96,41.12],["же",41.2,41.28],["голос",41.32,41.6],["закричал:",41.64,42.427],["«Не",42.453,42.56],["слушай",42.64,43.12],["её!",43.2,43.56],["Это",43.6,43.76],["не",43.84,43.92],["я!»",44.16,44.373],
+["Я",45.28,45.32],["посмотрел",45.36,45.84],["на",45.92,46],["завешенное",46.12,46.64],["зеркало.",46.72,47.531],
+["Полотенце",47.589,48.24],["медленно",48.32,48.72],["сползало",48.8,49.28],["вниз.",49.36,49.92]];
+WORDS.forEach(w => { w[1] += OFF; w[2] += OFF; });
+const RED = ['замер','громче','внучек','бабушкин','кашель','второе','молчал','заплакал','неподвижно','дышит','три','петухов','лампа','маленьким','фитиль','погаснет','слушай','это','зеркало','вниз'];
+const END = 56.5, TOTAL = 60;
+
+// группируем слова в короткие субтитры (до 3 слов)
+const CHUNKS = [];
+{ let c = [];
+  const flush = () => { if (c.length) CHUNKS.push(c); c = []; };
+  WORDS.forEach((w, i) => {
+    if (w[0] === '—') { flush(); c.push(w); return; }
+    c.push(w);
+    const next = WORDS[i + 1];
+    if (/[.,:…»!?]$/.test(w[0]) || c.filter(x => x[0] !== '—').length >= 3 || (next && next[0] === '—')) flush();
+  }); flush();
+  CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; c.from = c[0][1] - .05; const last = c[c.length - 1][2]; c.to = n ? Math.min(n[0][1] - .05, last + .6) : last + .6; });
+}
+const isRed = w => RED.some(r => w.toLowerCase().replace(/[^а-яё]/g, '').startsWith(r));
+
+/* ---------- утилиты ---------- */
+const O = '#1b1411', SW = 3.5;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
+const lerp = (a, b, k) => a + (b - a) * clamp(k);
+function rand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const st = `stroke="${O}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"`;
+
+function snow(t, n, seed, opt = {}) {
+  const r = rand(seed), sp = opt.speed || 40, wind = opt.wind || 8, size = opt.size || 1, op = opt.op || .9;
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x0 = r() * 540, y0 = r() * 960, v = .6 + r() * .8, rr = (1 + r() * 2.2) * size;
+    const y = (y0 + t * sp * v) % 980 - 10;
+    const x = ((x0 + t * wind * v + Math.sin(t * 1.3 + i) * 6) % 560 + 560) % 560 - 10;
+    s += opt.streak ? `<line x1="${x}" y1="${y}" x2="${x - wind * .12}" y2="${y - 10 * size}" stroke="#fff" stroke-width="${rr * .8}" opacity="${op * .8}" stroke-linecap="round"/>`
+                    : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="#fff" opacity="${op}"/>`;
+  }
+  return s;
+}
+function planks(w, h, c1 = '#6e4b33', c2 = '#5e3f2a') {
+  let s = `<rect width="${w}" height="${h}" fill="${c1}"/>`;
+  for (let y = 0, i = 0; y < h; y += 34, i++) {
+    s += `<rect y="${y}" width="${w}" height="34" fill="${i % 2 ? c1 : c2}"/><line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${O}" stroke-width="2" opacity=".55"/>`;
+    s += `<line x1="${(i * 137) % w}" y1="${y}" x2="${(i * 137) % w}" y2="${y + 34}" stroke="${O}" stroke-width="1.5" opacity=".35"/>`;
+  }
+  return s;
+}
+function windowFrame(x, y, w, h, inner = '', frost = false) {
+  return `<g transform="translate(${x} ${y})">
+    <rect x="-12" y="-12" width="${w + 24}" height="${h + 24}" fill="#e9e1d2" ${st}/>
+    <rect width="${w}" height="${h}" fill="#0f1733" ${st}/>
+    <svg x="0" y="0" width="${w}" height="${h}">${inner}</svg>
+    ${frost ? `<rect width="${w}" height="${h}" fill="#cfe0ff" opacity=".18"/><path d="M0 ${h} Q${w * .2} ${h * .7} 0 ${h * .55}Z M${w} ${h} Q${w * .8} ${h * .72} ${w} ${h * .5}Z" fill="#e8f1ff" opacity=".35"/>` : ''}
+    <line x1="${w / 2}" y1="0" x2="${w / 2}" y2="${h}" stroke="#e9e1d2" stroke-width="10"/><line x1="0" y1="${h * .42}" x2="${w}" y2="${h * .42}" stroke="#e9e1d2" stroke-width="10"/>
+    <rect width="${w}" height="${h}" fill="none" ${st}/>
+    <rect x="-20" y="${h + 8}" width="${w + 40}" height="16" fill="#d8cfbe" ${st}/>
+  </g>`;
+}
+
+/* ---------- персонажи ---------- */
+function eye(x, y, r, px = 0, py = 0, pr = .27) {
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fbf6ea" ${st}/><circle cx="${x + px}" cy="${y + py}" r="${r * pr}" fill="${O}"/>`;
+}
+function grandma(o = {}) { // голова в (0,0)
+  const ey = o.eyes || 'open', px = o.px || 0, py = o.py || 0;
+  const eyes = ey === 'closed'
+    ? `<path d="M-36 10 Q-22 18 -8 10 M8 10 Q22 18 36 10" fill="none" ${st}/>`
+    : ey === 'stare' ? eye(-22, 8, 18, px, py, .12) + eye(22, 8, 18, px, py, .12)
+    : eye(-22, 8, ey === 'wide' ? 17 : 14, px, py) + eye(22, 8, ey === 'wide' ? 17 : 14, px, py);
+  const dots = [-48, -30, -12, 6, 24, 42].map((x, i) => `<circle cx="${x}" cy="${-52 + Math.abs(x) * .45}" r="3.2" fill="#f2e6c9"/>`).join('');
+  return `<g>
+    ${o.body !== false ? `<path d="M-120 230 Q-112 118 -42 100 L42 100 Q112 118 120 230Z" fill="#3e5646" ${st}/>
+      <path d="M-30 100 L0 150 L30 100Z" fill="#e4d6bd" ${st}/>` : ''}
+    <path d="M-86 20 Q-94 -100 0 -104 Q94 -100 86 20 Q84 72 46 96 L-46 96 Q-84 72 -86 20Z" fill="#7d2626" ${st}/>
+    <ellipse cx="0" cy="14" rx="58" ry="68" fill="${o.skin || '#efc2a0'}" ${st}/>
+    <path d="M-72 4 Q-70 -90 0 -92 Q70 -90 72 4 Q52 -44 0 -47 Q-52 -44 -72 4Z" fill="#7d2626" ${st}/>${dots}
+    <path d="M-34 -12 L-12 -8 M12 -8 L34 -12" fill="none" ${st}/>
+    ${eyes}
+    <path d="M-34 26 Q-22 32 -10 26 M10 26 Q22 32 34 26" fill="none" stroke="${O}" stroke-width="2" opacity=".6"/>
+    <path d="M0 14 Q-7 36 5 37" fill="none" ${st}/>
+    <path d="M-30 42 Q-28 56 -18 60 M30 42 Q28 56 18 60" fill="none" stroke="${O}" stroke-width="2" opacity=".55"/>
+    ${o.grin ? `<path d="M-24 52 Q0 72 24 52 Q0 62 -24 52Z" fill="#3a1414" ${st}/>` : `<path d="M-13 58 Q0 ${o.mouthO ? 66 : 55} 13 58" fill="${o.mouthO ? '#5a1f1f' : 'none'}" ${st}/>`}
+    <ellipse cx="-36" cy="36" rx="10" ry="6" fill="#e88a8a" opacity=".5"/><ellipse cx="36" cy="36" rx="10" ry="6" fill="#e88a8a" opacity=".5"/>
+    <path d="M-14 80 L-44 122 L-20 124Z M14 80 L44 122 L20 124Z" fill="#7d2626" ${st}/><circle cx="0" cy="82" r="11" fill="#7d2626" ${st}/>
+  </g>`;
+}
+function boy(o = {}) { // голова в (0,0)
+  const px = o.px || 0, py = o.py || 0, r = o.wide ? 20 : 16;
+  return `<g>
+    ${o.body !== false ? `<path d="M-105 220 Q-98 110 -30 92 L30 92 Q98 110 105 220Z" fill="#56677d" ${st}/><path d="M-26 92 Q0 112 26 92" fill="none" ${st}/>` : ''}
+    <rect x="-16" y="56" width="32" height="40" fill="#e9b893" ${st}/>
+    <circle cx="-62" cy="8" r="13" fill="#e9b893" ${st}/><circle cx="62" cy="8" r="13" fill="#e9b893" ${st}/>
+    <circle cx="0" cy="4" r="62" fill="#f0c39f" ${st}/>
+    <path d="M-64 0 Q-74 -70 -22 -74 L-12 -92 L4 -72 L20 -90 L28 -68 Q74 -62 64 0 Q52 -40 30 -36 L20 -52 L8 -36 L-10 -54 L-20 -34 Q-52 -40 -64 0Z" fill="#2a1f1c" ${st}/>
+    ${eye(-24, 6, r, px, py)}${eye(24, 6, r, px, py)}
+    ${o.brows ? `<path d="M-40 -22 L-12 -16 M12 -16 L40 -22" fill="none" ${st}/>` : ''}
+    <ellipse cx="-38" cy="32" rx="10" ry="6" fill="#e88a8a" opacity=".55"/><ellipse cx="38" cy="32" rx="10" ry="6" fill="#e88a8a" opacity=".55"/>
+    <path d="M-2 18 Q-6 28 2 30" fill="none" stroke="${O}" stroke-width="2.5"/>
+    ${o.mouth === 'o' ? `<ellipse cx="0" cy="44" rx="7" ry="9" fill="#5a1f1f" ${st}/>` : o.mouth === 'smirk' ? `<path d="M-12 42 Q4 50 16 38" fill="none" ${st}/>` : `<path d="M-9 44 L9 44" fill="none" ${st}/>`}
+    ${o.hands ? `<ellipse cx="-14" cy="44" rx="26" ry="20" fill="#e9b893" ${st}/><ellipse cx="14" cy="50" rx="26" ry="20" fill="#e9b893" ${st}/><path d="M-4 36 L-2 58 M10 40 L12 62" stroke="${O}" stroke-width="2" opacity=".5"/>` : ''}
+    ${o.sweat ? `<path d="M52 -20 Q60 -6 54 2 Q46 -4 52 -20Z" fill="#9fd0ff" ${st}/>` : ''}
+  </g>`;
+}
+function silhouette(op, o = {}) {
+  const bow = o.bow || 0;
+  return `<g opacity="${op}">
+    <path d="M-95 260 Q-90 120 -40 100 Q-80 60 -70 -10 Q-60 -95 0 -98 Q60 -95 70 -10 Q80 60 40 100 Q90 120 95 260Z" fill="#05060c" transform="rotate(${bow} 0 100)"/>
+    <path d="M-12 90 L-40 135 L-16 132Z M12 90 L40 135 L16 132Z" fill="#05060c"/>
+    ${o.eyes !== false ? `<circle cx="-20" cy="${10 + bow}" r="7" fill="#d9e4ff" opacity=".9"/><circle cx="20" cy="${10 + bow}" r="7" fill="#d9e4ff" opacity=".9"/>` : ''}
+    ${o.hands ? `<path d="M-150 60 Q-160 20 -140 0 L-130 30 L-125 -10 L-112 25 L-104 -8 L-96 30 L-90 5 L-84 50 Q-100 80 -150 60Z M150 60 Q160 20 140 0 L130 30 L125 -10 L112 25 L104 -8 L96 30 L90 5 L84 50 Q100 80 150 60Z" fill="#05060c"/>` : ''}
+  </g>`;
+}
+function bed(x, y, w, quilt = '#8a3b3b') {
+  return `<g transform="translate(${x} ${y})">
+    <rect x="-8" y="-70" width="16" height="190" fill="#5a3a26" ${st}/><rect x="${w - 8}" y="-30" width="16" height="150" fill="#5a3a26" ${st}/>
+    <rect x="0" y="0" width="${w}" height="80" fill="#6b4630" ${st}/>
+    <rect x="10" y="-36" width="110" height="50" rx="22" fill="#efe9dc" ${st}/>
+  </g>`;
+}
+function quilt(x, y, w, h, c = '#8a3b3b') {
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${c}" ${st}/>`;
+  for (let i = 1; i < 4; i++) s += `<line x1="${x + w * i / 4}" y1="${y + 4}" x2="${x + w * i / 4}" y2="${y + h - 4}" stroke="${O}" stroke-width="2" opacity=".4"/>`;
+  s += `<line x1="${x + 4}" y1="${y + h / 2}" x2="${x + w - 4}" y2="${y + h / 2}" stroke="${O}" stroke-width="2" opacity=".4"/>`;
+  return s;
+}
+function lampObj(x, y, t, k = 1, fs = 1) {
+  const f = (1 + Math.sin(t * 13) * .06 + Math.sin(t * 7.3) * .05) * fs;
+  return `<g transform="translate(${x} ${y})">
+    <circle r="${150 * (1 + Math.sin(t * 13) * .06) * k * (.35 + .65 * fs)}" fill="url(#lamp)"/>
+    <rect x="-40" y="40" width="80" height="14" fill="#5a3a26" ${st}/><rect x="-30" y="54" width="10" height="90" fill="#5a3a26" ${st}/><rect x="20" y="54" width="10" height="90" fill="#5a3a26" ${st}/>
+    <ellipse cx="0" cy="34" rx="20" ry="8" fill="#7c6a4a" ${st}/>
+    <path d="M-14 30 Q-20 -10 0 -26 Q20 -10 14 30Z" fill="#fff4d0" fill-opacity=".55" ${st}/>
+    <path d="M0 ${12 - 14 * f} Q${6 * fs} 6 0 12 Q${-6 * fs} 6 0 ${12 - 14 * f}Z" fill="#ffb02e"/>
+  </g>`;
+}
+function village(t) {
+  const house = (x, y, s, lit) => `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="-60" y="-50" width="120" height="90" fill="#3b2a22" ${st}/>
+    <path d="M-78 -46 L0 -112 L78 -46Z" fill="#dfe6f5" ${st}/>
+    <rect x="-18" y="-28" width="36" height="34" fill="${lit ? '#ffcf6e' : '#1b2238'}" ${st}/><line x1="0" y1="-28" x2="0" y2="6" ${st}/>
+    <rect x="-70" y="38" width="140" height="14" fill="#e8eefb" stroke="none"/></g>`;
+  let s = `<rect width="540" height="960" fill="url(#nightSky)"/>`;
+  s += `<circle cx="430" cy="150" r="34" fill="#f4f0dc" ${st}/><circle cx="420" cy="140" r="7" fill="#ddd6b8"/>`;
+  const r = rand(5); for (let i = 0; i < 40; i++) s += `<circle cx="${r() * 540}" cy="${r() * 420}" r="${r() * 1.4 + .4}" fill="#fff" opacity="${.4 + r() * .5}"/>`;
+  s += `<path d="M0 520 L60 470 L90 500 L150 440 L210 510 L270 455 L330 500 L400 430 L460 490 L540 450 V560 H0Z" fill="#141a30"/>`;
+  s += `<rect y="540" width="540" height="420" fill="#c8d2ea"/>`;
+  s += house(110, 560, .9, true) + house(430, 575, .8, false) + house(270, 640, 1.25, true);
+  s += `<path d="M230 960 Q260 760 270 700 Q280 760 330 960Z" fill="#aeb9d6"/>`;
+  for (let i = 0; i < 9; i++) s += `<rect x="${20 + i * 22}" y="${720 + i * 4}" width="8" height="46" fill="#2a1f1c" ${st}/>`;
+  return s;
+}
+function forest() {
+  let s = `<rect width="540" height="960" fill="#0d1224"/>`;
+  const r = rand(11);
+  for (let i = 0; i < 18; i++) {
+    const x = r() * 560 - 10, h = 260 + r() * 260, y = 960 - r() * 120;
+    s += `<path d="M${x} ${y - h} L${x - 55} ${y} L${x + 55} ${y}Z" fill="${i % 2 ? '#141c33' : '#1a2440'}" stroke="${O}" stroke-width="2"/>`;
+  }
+  return s;
+}
+
+/* ---------- сцены ---------- */
+function clockObj(t) {
+  const sw = Math.sin(t * 3.2) * 18;
+  return `<g transform="translate(270 400)">
+    <rect x="-95" y="-110" width="190" height="420" rx="20" fill="#5a3a26" ${st}/>
+    <circle r="78" fill="#efe6d2" ${st}/>${[...Array(12)].map((_, i) => { const a = i * Math.PI / 6; return `<line x1="${Math.sin(a) * 62}" y1="${-Math.cos(a) * 62}" x2="${Math.sin(a) * 70}" y2="${-Math.cos(a) * 70}" stroke="${O}" stroke-width="${i % 3 ? 2 : 4}"/>`; }).join('')}
+    <line x1="0" y1="0" x2="38" y2="0" stroke="${O}" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="0" x2="0" y2="-58" stroke="${O}" stroke-width="4" stroke-linecap="round"/><circle r="6" fill="${O}"/>
+    <rect x="-50" y="110" width="100" height="180" fill="#2a1d15" ${st}/>
+    <g transform="translate(0 112) rotate(${sw})"><line x1="0" y1="0" x2="0" y2="130" stroke="#c9a54a" stroke-width="4"/><circle cy="140" r="20" fill="#c9a54a" ${st}/></g>
+  </g>`;
+}
+function mirrorObj(towelY, inside = '') {
+  return `<g transform="translate(270 430)">
+    <ellipse rx="130" ry="185" fill="#8d6b3a" ${st}/>
+    <svg x="-106" y="-160" width="212" height="320" viewBox="-106 -160 212 320"><ellipse rx="106" ry="160" fill="#1c2233"/>${inside}</svg>
+    <ellipse rx="106" ry="160" fill="none" ${st}/>
+    <g transform="translate(0 ${towelY})"><path d="M-150 -215 H150 V200 Q100 214 0 208 Q-100 214 -150 200Z" fill="#f1ebe0" ${st}/>
+      <path d="M-150 160 H150 M-150 176 H150" stroke="#b3302f" stroke-width="7"/><path d="M-120 120 L-105 105 L-90 120 L-75 105 L-60 120 L-45 105 L-30 120 L-15 105 L0 120 L15 105 L30 120 L45 105 L60 120 L75 105 L90 120 L105 105 L120 120" fill="none" stroke="#b3302f" stroke-width="4"/></g>
+  </g>`;
+}
+const DARK = a => `<rect width="540" height="960" fill="#070914" opacity="${a}"/>`;
+const ROOM = (c1 = '#3a281c', c2 = '#30211a') => planks(540, 960, c1, c2);
+const KNOCKS = [4.85, 5.05, 5.25];
+function knockShake(t, ks) { let sh = 0; for (const kk of ks) { const d = t - kk; if (d > 0 && d < .22) sh = Math.sin(d * 120) * 9 * (1 - d / .22); } return sh; }
+function win(t, inner, z = 1.15, sh = 0) {
+  return cam(ROOM('#2e2018', '#271b14') + windowFrame(80, 230, 380, 420, `<rect width="380" height="420" fill="#0d1430"/>` + snow(t, 40, 7, { speed: 50 }) + inner, true), z, 270 + sh, 450 + sh * .3);
+}
+const SCENES = [
+  [0, 3.0, (t, k) => cam(ROOM() + DARK(.45) + `<g transform="translate(270 540) scale(2.4)">${boy({ wide: true, brows: true, mouth: 'o', sweat: t > 1.2, py: -3 })}</g>`, lerp(1, 1.1, k), 270, 500)],
+  [3.0, 5.45, (t, k) => win(t, '', lerp(1.1, 1.2, k), knockShake(t, KNOCKS))],
+  [5.45, 8.75, (t, k) => win(t, `<g transform="translate(190 250) scale(${lerp(1.05, 1.3, ease(k))})">${silhouette(ease(k * 3), { hands: t > 6.5 })}</g>`, lerp(1.15, 1.25, k))],
+  [8.75, 12.95, (t, k) => {
+    const cough = t > 11.6 && t < 12.1 ? Math.sin(t * 60) * 4 : 0;
+    return win(t, `<g transform="translate(190 ${250 + cough}) scale(1.35)">${silhouette(1, { hands: true })}</g>`, lerp(1.25, 1.45, k), cough);
+  }],
+  [12.95, 16.0, (t, k) => cam(ROOM() + DARK(.45) + `<g transform="translate(270 540) scale(2.4)">${boy({ wide: true, brows: true, hands: true, sweat: true, px: -6 })}</g>`, lerp(1, 1.1, k), 270, 520)],
+  [16.0, 18.55, (t, k) => win(t, `<g transform="translate(190 ${262 + Math.sin(t * 22) * 2}) scale(1.3)">${silhouette(1, { bow: 14, eyes: false })}</g>`, 1.3)],
+  [18.55, 22.6, (t, k) => cam(ROOM() + DARK(.45) + bed(70, 620, 400) +
+    `<g transform="translate(175 560) rotate(-10) scale(.85)">${grandma({ eyes: 'closed', body: false })}</g>` + quilt(90, 630, 380, 140, '#4b5d4b') + lampObj(470, 480, t, .45), lerp(1, 1.3, ease(k)), 200, 600)],
+  [22.6, 27.0, (t, k) => cam(ROOM() + DARK(.6) + `<g transform="translate(270 540) rotate(-8) scale(2.15)">${grandma({ eyes: 'closed', body: false, skin: '#d9c3b4' })}</g>` +
+    `<rect y="700" width="540" height="260" fill="#4b5d4b" ${st}/>`, lerp(1, 1.12, k), 270, 520)],
+  [27.0, 31.2, (t, k) => cam(ROOM() + DARK(.35) + clockObj(t), lerp(1.05, 1.25, k), 270, 420)],
+  [31.2, 37.0, (t, k) => {
+    const fs = t < 31.4 ? (Math.sin(t * 60) > 0 ? .25 : 1) : lerp(.9, .3, (t - 31.4) / 1.5);
+    const hand = ease((t - 34.0) / 1.6);
+    return cam(ROOM() + DARK(.55 - fs * .25) + lampObj(270, 470, t, 1.6, fs) +
+      `<g transform="translate(${lerp(-140, 170, hand)} 520)"><path d="M-300 30 L40 0 Q75 -2 78 18 Q75 40 40 38 L-300 70Z" fill="#56677d" ${st}/><ellipse cx="70" cy="18" rx="32" ry="22" fill="#e9b893" ${st}/></g>`, lerp(1.4, 1.7, k), 270, 470);
+  }],
+  [37.0, 41.15, (t, k) => cam(ROOM() + DARK(.6) + bed(70, 620, 400) +
+    `<g transform="translate(175 560) rotate(-10) scale(.85)">${grandma({ eyes: 'stare', body: false, skin: '#d9c3b4', grin: t > 38.0, px: 6 })}</g>` +
+    quilt(90, 630, 380, 140, '#4b5d4b') + lampObj(470, 480, t, .3, .3), lerp(1.3, 2.3, ease(k)), 175, 560)],
+  [41.15, 46.3, (t, k) => {
+    const sh = t > 41.6 ? Math.sin(t * 45) * 7 : 0;
+    return win(t, `<g transform="translate(190 250) scale(1.45)">${silhouette(1, { hands: true })}</g>`, lerp(1.3, 1.45, k), sh) +
+      `<rect width="540" height="960" fill="#a0141e" opacity="${t > 43.4 && t < 45.4 ? .18 + Math.sin(t * 30) * .06 : 0}"/>`;
+  }],
+  [46.3, 50.9, (t, k) => cam(ROOM() + DARK(.4) + mirrorObj(lerp(0, 120, ease((t - 48.6) / 2.4))), lerp(1, 1.2, k), 270, 440)],
+  [50.9, END, (t, k) => {
+    const towel = lerp(120, 520, ease((t - 50.9) / 1.2));
+    const face = `<g transform="translate(0 10) scale(${lerp(1, 1.35, ease((t - 51.5) / 4))})">
+      <path d="M-80 160 Q-75 60 -40 45 Q-70 10 -62 -40 Q-50 -110 0 -112 Q50 -110 62 -40 Q70 10 40 45 Q75 60 80 160Z" fill="#05060c"/>
+      <circle cx="-22" cy="-30" r="9" fill="#e8eeff"/><circle cx="22" cy="-30" r="9" fill="#e8eeff"/>
+      <path d="M-34 10 Q0 40 34 10 Q0 24 -34 10Z" fill="#e8eeff" opacity="${ease((t - 52.6) / .5)}"/></g>`;
+    return cam(ROOM() + DARK(.55) + mirrorObj(towel, face), lerp(1.15, 1.6, ease((t - 50.9) / 5.6)), 270, 430);
+  }],
+];
+function cam(content, z, cx, cy) {
+  z = Math.max(1, z);
+  cx = clamp(cx, 270 / z, 540 - 270 / z); cy = clamp(cy, 480 / z, 960 - 480 / z);
+  return `<g transform="translate(270 480) scale(${z}) translate(${-cx} ${-cy})">${content}</g>`;
+}
+function wordAt(t) { return WORDS.some(w => t >= w[1] && t <= w[2]); }
+
+/* ---------- кадр ---------- */
+const $ = id => document.getElementById(id);
+let lastCap = null;
+function render(t) {
+  const end = t >= END;
+  $('end').style.display = end ? 'flex' : 'none';
+  if (!end) {
+    const sc = SCENES.find(s => t >= s[0] && t < s[1]) || SCENES[SCENES.length - 1];
+    $('world').innerHTML = sc[2](t, (t - sc[0]) / (sc[1] - sc[0]));
+  }
+  $('turb').setAttribute('seed', Math.floor(t * 24) % 9);
+  $('card').style.display = 'none';
+  $('badge').style.display = t < 2.2 ? 'block' : 'none';
+  $('rules').style.display = t > 3.0 && t < 50.9 ? 'block' : 'none';
+  const act = t < 5.45 ? 0 : t < 18.55 ? 1 : t < 27 ? -1 : t < 41.15 ? 2 : t < 46.3 ? 1 : -1;
+  ['r1', 'r2', 'r3'].forEach((id, i) => { $(id).style.display = 'block'; $(id).classList.toggle('on', i === act); });
+  // субтитры
+  const ch = CHUNKS.find(c => t >= c.from && t < c.to);
+  if (ch !== lastCap) {
+    lastCap = ch;
+    $('cap').innerHTML = ch ? ch.map(w => `<span class="${isRed(w[0]) ? 'r' : ''}">${w[0].replace(/[«»]/g, '')}</span>`).join(' ') : '';
+  }
+  $('cap').style.top = '620px';
+  // вспышка на «тук»
+  let fl = 0; for (const kk of [4.85, 5.05, 5.25, 52.6]) { const d = t - kk; if (d > 0 && d < .14) fl = (kk > 50 ? .5 : .18) * (1 - d / .14); }
+  $('flash').setAttribute('opacity', fl);
+}
+window.render = render; window.TOTAL = TOTAL;
+// предпросмотр в браузере: ?t=секунды, или анимация в реальном времени
+const qt = new URLSearchParams(location.search).get('t');
+if (qt !== null) render(+qt);
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { const t = (performance.now() - t0) / 1000 % TOTAL; render(t); requestAnimationFrame(loop); })(); }
+</script>
+</body>
+</html>
