@@ -66,19 +66,29 @@ scenes.forEach(sc => { if (sc.card) hits.push(sc.lines[sc.card.at].start); });
 hits.push(ctaStart);
 const args = ['-y', '-loglevel', 'error'];
 clips.forEach(c => args.push('-i', c.f));
-args.push('-f', 'lavfi', '-t', String(total), '-i', 'anoisesrc=color=brown:amplitude=0.5:seed=7');
+const BG = process.env.BG_SOUND; // свой фоновый звук (любой аудио/видеофайл), зацикливается
+if (BG) args.push('-stream_loop', '-1', '-t', String(total), '-i', BG);
+else args.push('-f', 'lavfi', '-t', String(total), '-i', 'anoisesrc=color=brown:amplitude=0.5:seed=7');
 args.push('-f', 'lavfi', '-t', String(total), '-i', 'sine=frequency=55:sample_rate=44100');
 hits.forEach(() => args.push('-f', 'lavfi', '-t', '1.6', '-i', 'sine=frequency=48:sample_rate=44100'));
 const n = clips.length;
 let fc = '';
 clips.forEach((c, i) => { fc += `[${i}:a]aresample=44100,aformat=channel_layouts=mono,adelay=${Math.round(c.at * 1000)}:all=1,volume=1.6[v${i}];`; });
-fc += `[${n}:a]lowpass=f=180,volume=0.10[nz];[${n + 1}:a]volume=0.05,tremolo=f=0.2:d=0.6[dr];`;
+const BGVOL = process.env.BG_VOLUME || '0.55';
+if (BG) fc += `[${n}:a]aresample=44100,aformat=channel_layouts=mono,loudnorm=I=-20:TP=-3,volume=${BGVOL}[nz];[${n + 1}:a]volume=0[dr];`;
+else fc += `[${n}:a]lowpass=f=180,volume=0.10[nz];[${n + 1}:a]volume=0.05,tremolo=f=0.2:d=0.6[dr];`;
 hits.forEach((h, i) => { fc += `[${n + 2 + i}:a]afade=t=out:st=0:d=1.5,volume=0.9,adelay=${Math.round(h * 1000)}:all=1[h${i}];`; });
 const labels = clips.map((_, i) => `[v${i}]`).join('') + '[nz][dr]' + hits.map((_, i) => `[h${i}]`).join('');
 fc += `${labels}amix=inputs=${n + 2 + hits.length}:normalize=0,alimiter=limit=0.9,apad=whole_dur=${total}[a]`;
 const audio = path.join(work, 'audio.wav');
 args.push('-filter_complex', fc, '-map', '[a]', '-ac', '2', '-ar', '44100', '-t', String(total), audio);
 execFileSync('ffmpeg', args, { stdio: 'inherit' });
+
+// REMUX=готовое_видео.mp4 — только заменить звук, без перерисовки кадров
+if (process.env.REMUX) {
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', process.env.REMUX, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', outPath], { stdio: 'inherit' });
+  console.log('Готово:', outPath); process.exit(0);
+}
 
 // 3. Кадры через Chromium → ffmpeg
 (async () => {
