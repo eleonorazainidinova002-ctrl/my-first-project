@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Юки — мультфильм</title>
+<style>
+  html,body{margin:0;height:100%;background:#1a1530;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+  svg{width:min(960px,96vw);height:auto;border-radius:16px;box-shadow:0 20px 60px #0008}
+  .blink{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  .bob{animation:bob 3s ease-in-out infinite;transform-origin:400px 470px}
+  @keyframes bob{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) translateY(-3px)}}
+  .hairL{transform-origin:330px 200px;animation:sway 3s ease-in-out infinite}
+  .hairR{transform-origin:470px 200px;animation:sway 3s ease-in-out infinite reverse}
+  @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  .wave{transform-origin:478px 372px;animation:wave 1.2s ease-in-out infinite}
+  @keyframes wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(25deg)}}
+  .mouth{animation:talk .35s steps(2) infinite}
+  @keyframes talk{0%{d:path("M388 272 Q400 282 412 272")}100%{d:path("M390 271 Q400 290 410 271 Q400 276 390 271")}}
+  .bubble{opacity:0;animation:pop 6s infinite}
+  @keyframes pop{0%,10%{opacity:0;transform:scale(.6)}18%,80%{opacity:1;transform:scale(1)}90%,100%{opacity:0}}
+  .bubble{transform-origin:600px 140px}
+  .sun{animation:glow 5s ease-in-out infinite}
+  @keyframes glow{50%{opacity:.75}}
+  .cloud{animation:drift 40s linear infinite}
+  @keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(1000px)}}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9a8b"/><stop offset=".55" stop-color="#ffc3a0"/><stop offset="1" stop-color="#ffe5c4"/>
+    </linearGradient>
+    <radialGradient id="eye" cx=".5" cy=".35" r=".7">
+      <stop offset="0" stop-color="#7fd4ff"/><stop offset=".6" stop-color="#2b6fd6"/><stop offset="1" stop-color="#1a2e7a"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b3b8c"/><stop offset="1" stop-color="#2e1c52"/>
+    </linearGradient>
+    <radialGradient id="skin" cx=".5" cy=".4" r=".6">
+      <stop offset="0" stop-color="#fff1e6"/><stop offset="1" stop-color="#ffd9c2"/>
+    </radialGradient>
+  </defs>
+
+  <!-- фон -->
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle class="sun" cx="640" cy="330" r="70" fill="#fff3b0" opacity=".9"/>
+  <g class="cloud" fill="#fff" opacity=".7">
+    <ellipse cx="100" cy="80" rx="60" ry="18"/><ellipse cx="130" cy="68" rx="35" ry="18"/>
+  </g>
+  <g class="cloud" fill="#fff" opacity=".5" style="animation-delay:-20s">
+    <ellipse cx="100" cy="140" rx="45" ry="14"/><ellipse cx="120" cy="130" rx="25" ry="13"/>
+  </g>
+  <path d="M0 380 Q200 320 400 370 T800 350 V500 H0Z" fill="#c98bb9"/>
+  <path d="M0 420 Q250 380 500 420 T800 410 V500 H0Z" fill="#8fbf7a"/>
+
+  <!-- сакура -->
+  <path d="M110 430 Q100 330 130 250" stroke="#5a3a2e" stroke-width="18" fill="none" stroke-linecap="round"/>
+  <path d="M125 290 Q160 260 190 250" stroke="#5a3a2e" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <g fill="#ffb7d0">
+    <circle cx="130" cy="220" r="60"/><circle cx="80" cy="250" r="45"/><circle cx="185" cy="240" r="45"/>
+    <circle cx="150" cy="180" r="40" fill="#ffc8dc"/><circle cx="95" cy="200" r="35" fill="#ffc8dc"/>
+  </g>
+
+  <!-- персонаж -->
+  <g class="bob">
+    <!-- задние волосы -->
+    <path d="M300 200 Q290 360 320 420 L480 420 Q510 360 500 200Z" fill="url(#hair)"/>
+    <!-- тело -->
+    <path d="M345 330 Q400 315 455 330 L480 470 H320Z" fill="#ffffff"/>
+    <path d="M375 322 L400 360 L425 322" fill="#e8475f"/>
+    <path d="M320 470 L335 420 H465 L480 470Z" fill="#2f3f78"/>
+    <rect x="390" y="300" width="20" height="25" fill="#ffd9c2"/>
+    <!-- левая рука -->
+    <path d="M348 335 Q320 390 335 430" stroke="#fff" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <circle cx="336" cy="432" r="11" fill="#ffd9c2"/>
+    <!-- правая рука машет -->
+    <g class="wave">
+      <path d="M452 335 Q490 330 505 280" stroke="#fff" stroke-width="22" fill="none" stroke-linecap="round"/>
+      <circle cx="507" cy="270" r="12" fill="#ffd9c2"/>
+    </g>
+    <!-- голова -->
+    <ellipse cx="400" cy="220" rx="95" ry="90" fill="url(#skin)"/>
+    <!-- глаза -->
+    <g class="blink">
+      <ellipse cx="362" cy="232" rx="20" ry="27" fill="#fff"/>
+      <ellipse cx="364" cy="236" rx="17" ry="23" fill="url(#eye)"/>
+      <circle cx="364" cy="240" r="8" fill="#0d1440"/>
+      <circle cx="357" cy="226" r="6" fill="#fff"/><circle cx="371" cy="248" r="3" fill="#fff"/>
+      <path d="M340 212 Q362 196 386 210" stroke="#2e1c52" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="blink">
+      <ellipse cx="438" cy="232" rx="20" ry="27" fill="#fff"/>
+      <ellipse cx="436" cy="236" rx="17" ry="23" fill="url(#eye)"/>
+      <circle cx="436" cy="240" r="8" fill="#0d1440"/>
+      <circle cx="429" cy="226" r="6" fill="#fff"/><circle cx="443" cy="248" r="3" fill="#fff"/>
+      <path d="M414 210 Q438 196 460 212" stroke="#2e1c52" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+    <!-- румянец и рот -->
+    <ellipse cx="338" cy="266" rx="14" ry="7" fill="#ff8fa3" opacity=".5"/>
+    <ellipse cx="462" cy="266" rx="14" ry="7" fill="#ff8fa3" opacity=".5"/>
+    <path class="mouth" d="M388 272 Q400 282 412 272" stroke="#a33b4a" stroke-width="3" fill="#c94a5c" stroke-linejoin="round"/>
+    <!-- чёлка -->
+    <path d="M305 215 Q300 120 400 115 Q500 120 495 215 Q470 160 445 175 Q430 145 400 180 Q375 145 355 175 Q330 160 305 215Z" fill="url(#hair)"/>
+    <path d="M360 135 Q400 120 440 135" stroke="#8a6cc0" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>
+    <!-- боковые пряди -->
+    <path class="hairL" d="M308 190 Q290 260 305 320 Q318 270 322 200Z" fill="url(#hair)"/>
+    <path class="hairR" d="M492 190 Q510 260 495 320 Q482 270 478 200Z" fill="url(#hair)"/>
+    <!-- заколка-звёздочка -->
+    <path d="M465 140 l6 12 13 2 -10 9 3 13 -12 -7 -12 7 3 -13 -10 -9 13 -2Z" fill="#ffd34d"/>
+  </g>
+
+  <!-- реплика -->
+  <g class="bubble">
+    <rect x="510" y="95" width="240" height="70" rx="30" fill="#fff"/>
+    <path d="M555 160 L525 195 L580 162Z" fill="#fff"/>
+    <text x="630" y="138" text-anchor="middle" font-size="26" font-weight="700" fill="#5b3b8c">Привет! Я Юки ✨</text>
+  </g>
+
+  <g id="petals"></g>
+</svg>
+<script>
+  // падающие лепестки сакуры
+  const g = document.getElementById('petals'), NS = 'http://www.w3.org/2000/svg', petals = [];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElementNS(NS, 'ellipse');
+    p.setAttribute('rx', 5); p.setAttribute('ry', 3);
+    p.setAttribute('fill', i % 2 ? '#ffb7d0' : '#ffd6e5');
+    g.appendChild(p);
+    petals.push({el: p, x: Math.random() * 800, y: Math.random() * 500, s: .4 + Math.random() * .8, ph: Math.random() * 6});
+  }
+  (function tick(t) {
+    for (const q of petals) {
+      q.y += q.s; q.x += .5 + Math.sin(t / 900 + q.ph) * .6;
+      if (q.y > 510) { q.y = -10; q.x = Math.random() * 600; }
+      if (q.x > 810) q.x = -10;
+      q.el.setAttribute('transform', `translate(${q.x} ${q.y}) rotate(${(t / 8 + q.ph * 60) % 360})`);
+    }
+    requestAnimationFrame(tick);
+  })(0);
+</script>
+</body>
+</html>
