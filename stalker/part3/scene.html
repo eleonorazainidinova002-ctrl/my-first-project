@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Не оборачивайся — Часть 3 (финал)</title>
+<style>
+  html,body{margin:0;background:#000}
+  #stage{position:relative;width:540px;height:960px;overflow:hidden;background:#000;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif}
+  #stage svg{position:absolute;inset:0}
+  #cap{position:absolute;left:20px;right:20px;top:640px;text-align:center;font-weight:900;font-size:36px;line-height:1.1;color:#fff;text-transform:uppercase;letter-spacing:.5px;
+       -webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 3px 10px #000a}
+  #cap .r{color:#ff3b3b}
+  #tag{position:absolute;left:0;right:0;top:64px;text-align:center;display:none}
+  #tag span{display:inline-block;background:#121018e6;border:1.5px solid #ffffff26;border-radius:14px;padding:8px 16px;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:17px;box-shadow:0 6px 20px #0008}
+  #tag i{font-style:normal;color:#ff5050}
+  #end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;font-weight:900;text-transform:uppercase;text-align:center}
+  #end .a{font-size:64px;color:#fff}
+  #end .b{font-size:17px;margin-top:14px;color:#ff4b4b;letter-spacing:2px;font-family:Arial,Helvetica,sans-serif}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" width="540" height="960" viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+      <radialGradient id="lamp"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      <radialGradient id="neon"><stop offset="0" stop-color="#ff5fa2" stop-opacity=".5"/><stop offset="1" stop-color="#ff5fa2" stop-opacity="0"/></radialGradient>
+      <radialGradient id="phoneGlow" cx=".5" cy=".4"><stop offset="0" stop-color="#9fc3ff" stop-opacity=".45"/><stop offset="1" stop-color="#9fc3ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1029"/><stop offset="1" stop-color="#2b3566"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3b55"/><stop offset="1" stop-color="#16213a"/></linearGradient>
+      <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <filter id="grain"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+    <g id="world"></g>
+    <rect width="540" height="960" filter="url(#grain)" opacity=".07"/>
+    <rect width="540" height="960" fill="url(#vig)"/>
+    <rect id="flash" width="540" height="960" fill="#fff" opacity="0"/>
+  </svg>
+  <div id="tag"><span id="tagTxt"></span></div>
+  <div id="cap"></div>
+  <div id="end"><div class="a" id="endA">КОНЕЦ</div><div class="b">«НЕ ОБОРАЧИВАЙСЯ»</div></div>
+</div>
+<script>
+const WORDS = [["Дверь",0.144,0.36],["открывается.",0.4,1.48],["Ты",1.744,1.8],["не",1.84,1.92],["ждёшь.",2,2.72],["Ты",2.96,3.04],["прыгаешь",3.12,3.52],["через",3.6,3.76],["прилавок.",3.84,4.4],["Женщина",4.88,5.28],["хватает",5.4,5.68],["тебя",5.72,5.92],["за",5.96,6],["рукав",6.08,6.4],["—",6.72,6.747],["и",6.773,6.8],["красная",6.88,7.28],["куртка",7.36,7.68],["остаётся",7.8,8.24],["у",8.32,8.36],["неё",8.4,8.56],["в",8.64,8.693],["руках.",8.747,9.36],["За",9.728,9.76],["прилавком",9.84,10.32],["—",10.48,10.52],["дверь",10.56,10.8],["склада.",10.88,11.48],["Ты",11.68,11.813],["влетаешь",11.867,12.24],["внутрь",12.28,12.72],["и",12.76,12.8],["закрываешься",12.84,13.44],["на",13.48,13.52],["щеколду.",13.6,14.36],["Темнота.",14.624,15.44],["И",15.68,15.76],["тихий",15.84,16.08],["стук.",16.24,16.72],["Из-за",16.96,17.2],["коробок.",17.28,18.04],["«Сестрёнка?..»",18.304,19.14],["Это",20.32,20.48],["она.",20.56,21.12],["Связанная,",21.36,22.12],["напуганная,",22.24,23.08],["но",23.28,23.36],["живая.",23.44,24.04],["В",24.32,24.36],["дверь",24.4,24.64],["бьют.",24.72,25.32],["Раз.",25.52,26.04],["Два.",26.24,26.8],["Щеколда",27.04,27.44],["трещит.",27.52,28.16],["Ты",28.373,28.4],["хватаешь",28.44,28.88],["её",28.92,29.04],["телефон.",29.12,29.76],["Сто",29.92,30.08],["двенадцать.",30.16,30.88],["«Аптека",31.097,31.48],["на",31.52,31.6],["Садовой.",31.64,32.44],["Нас",32.48,32.72],["двое.",32.8,33.48],["Он",33.52,33.68],["здесь».",33.76,34.16],["Дверь",34.713,34.92],["вылетает",34.96,35.76],["—",35.78,35.8],["и",35.82,35.84],["в",35.92,36],["ту",36.04,36.08],["же",36.16,36.24],["секунду",36.32,36.8],["улицу",36.84,37.16],["заливает",37.2,37.68],["синий",37.76,38],["свет.",38.08,38.68],["Сирены.",38.72,39.607],["Его",39.68,39.92],["уводят",39.96,40.32],["в",40.36,40.4],["наручниках.",40.48,41.467],["Женщину",41.493,42.08],["—",42.1,42.12],["тоже.",42.14,42.84],["Сестра",42.88,43.2],["держит",43.32,43.52],["тебя",43.6,43.84],["за",43.88,43.92],["руку",44,44.4],["и",44.44,44.48],["не",44.52,44.56],["отпускает.",44.64,45.606],["А",45.68,45.76],["утром",45.84,46.24],["полиция",46.32,46.72],["находит",46.8,47.2],["в",47.24,47.28],["его",47.36,47.52],["телефоне",47.6,48.08],["фотографии.",48.133,49.28],["Сотни",49.36,49.76],["фотографий.",49.813,50.84],["Девушки",50.88,51.28],["в",51.32,51.36],["красных",51.44,51.84],["куртках.",51.92,52.64],["Твоя",52.72,53.04],["была",53.12,53.36],["последней.",53.44,54.331],["Пока.",54.4,55.12]];
+const RED = ['открывается','прыгаешь','красная','куртка','щеколд','темнота','стук','сестрёнка','живая','бьют','раз','два','трещит','сто','двенадцать','здесь','сирены','наручник','фотографи','красных','куртках','последней','пока'];
+const LAST = WORDS[WORDS.length - 1][2];
+const END = LAST + 4.2, TOTAL = END + 2.6;
+const lw = w => w.toLowerCase().replace(/[^а-яё]/g, '');
+function WE(word, n = 1) { let c = 0; for (const w of WORDS) if (lw(w[0]) === word && ++c === n) return w[1]; throw new Error('no ' + word); }
+const CHUNKS = [];
+{ let c = [];
+  const flush = () => { if (c.length) CHUNKS.push(c); c = []; };
+  WORDS.forEach(w => { if (w[0] === '—') return; c.push(w); if (/[.,:…»!?]$/.test(w[0]) || c.length >= 3) flush(); }); flush();
+  CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; c.from = c[0][1] - .05; const last = c[c.length - 1][2]; c.to = n ? Math.min(n[0][1] - .05, last + .6) : last + .9; });
+}
+const isRed = w => RED.some(r => lw(w).startsWith(r));
+
+/* ---------- утилиты ---------- */
+const O = '#15111a', SW = 3.5;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
+const lerp = (a, b, k) => a + (b - a) * clamp(k);
+const fade = (t, at, d = .35) => ease((t - at) / d);
+function rand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const st = `stroke="${O}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"`;
+let JACKET = '#cf2f36', JD = '#9e1f27', HAIR = '#3a2420'; const SKIN = '#f2c6a2', HOOD = '#7d828c', HOODD = '#5d626c';
+function cam(content, z, cx, cy) {
+  z = Math.max(1, z); cx = clamp(cx, 270 / z, 540 - 270 / z); cy = clamp(cy, 480 / z, 960 - 480 / z);
+  return `<g transform="translate(270 480) scale(${z}) translate(${-cx} ${-cy})">${content}</g>`;
+}
+function eye(x, y, r, px = 0, py = 0, pr = .3) {
+  return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.12}" fill="#fbf6ea" ${st}/><circle cx="${x + px}" cy="${y + py}" r="${r * pr}" fill="${O}"/><circle cx="${x + px + r * .12}" cy="${y + py - r * .14}" r="${r * .1}" fill="#fff"/>`;
+}
+
+/* ---------- фон ---------- */
+function sky(t) {
+  const r = rand(4); let s = `<rect width="540" height="960" fill="url(#nightSky)"/>`;
+  for (let i = 0; i < 40; i++) s += `<circle cx="${r() * 540}" cy="${r() * 420}" r="${r() * 1.6 + .4}" fill="#fff" opacity="${.3 + .5 * Math.abs(Math.sin(t * 1.5 + i))}"/>`;
+  return s + `<circle cx="430" cy="140" r="38" fill="#f4ecd0"/><circle cx="446" cy="130" r="34" fill="#1a2148" opacity=".9"/>`;
+}
+function houses(off, base, seed, scale = 1, dark = 0) {
+  const cols = ['#3b3f5c', '#4a3b52', '#2f4a5a', '#5a4a3c', '#3d4f45'];
+  let s = '', x = -((off % 1600) + 1600) % 1600 - 200; const r0 = rand(seed); const W = [];
+  for (let i = 0; i < 12; i++) W.push([150 + r0() * 90, 230 + r0() * 200, cols[i % 5], r0()]);
+  while (x < 740) for (let i = 0; i < W.length && x < 740; i++) {
+    const [w, h, c, q] = W[i]; const ww = w * scale, hh = h * scale, y = base - hh;
+    s += `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="${c}" ${st}/>`;
+    s += q < .5 ? `<path d="M${x - 8} ${y} L${x + ww / 2} ${y - 50 * scale} L${x + ww + 8} ${y}Z" fill="#2a2333" ${st}/>` : `<rect x="${x - 6}" y="${y - 10}" width="${ww + 12}" height="12" fill="#2a2333" ${st}/>`;
+    const r = rand(seed * 7 + i);
+    for (let wy = y + 24 * scale; wy < base - 50 * scale; wy += 62 * scale) for (let wx = x + 18 * scale; wx < x + ww - 40 * scale; wx += 52 * scale) {
+      const lit = r() < .35;
+      s += `<rect x="${wx}" y="${wy}" width="${30 * scale}" height="${38 * scale}" rx="3" fill="${lit ? '#ffcf6a' : '#1c2236'}" ${st} stroke-width="2.5"/>`;
+      if (lit) s += `<rect x="${wx - 10}" y="${wy - 10}" width="${30 * scale + 20}" height="${38 * scale + 20}" fill="#ffcf6a" opacity=".12" filter="url(#soft)"/>`;
+    }
+    x += ww + 14 * scale;
+  }
+  return s + (dark ? `<rect width="540" height="${base}" fill="#05060c" opacity="${dark}"/>` : '');
+}
+function lampPost(x, y, s = 1, on = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="0" rx="120" ry="30" fill="#ffcf6a" opacity="${.18 * on}"/>
+    <path d="M-60 0 L-14 -300 L14 -300 L60 0Z" fill="#ffd27a" opacity="${.09 * on}"/>
+    <rect x="-6" y="-320" width="12" height="320" fill="#2b2d38" ${st}/>
+    <path d="M-22 -318 L22 -318 L14 -338 L-14 -338Z" fill="#2b2d38" ${st}/><ellipse cx="0" cy="-314" rx="16" ry="6" fill="#ffe7a8" opacity="${on}"/>
+    <circle cx="0" cy="-310" r="60" fill="url(#lamp)" opacity="${on}"/></g>`;
+}
+function sideStreet(t, off, opt = {}) {
+  let s = sky(t) + houses(off * .35, 560, 3, .8, .35) + houses(off * .7, 640, 11, 1);
+  s += `<rect y="640" width="540" height="80" fill="#4b4b57" ${st}/><rect y="720" width="540" height="240" fill="#262833"/>`;
+  for (let x = -((off % 120) + 120) % 120; x < 560; x += 120) s += `<line x1="${x}" y1="640" x2="${x - 20}" y2="720" stroke="${O}" stroke-width="2" opacity=".5"/>`;
+  for (let x = -((off * 1.1 % 300) + 300) % 300; x < 600; x += 300) s += lampPost(x + 150, 690, .85);
+  for (let x = -((off * 1.4 % 180) + 180) % 180; x < 560; x += 180) s += `<rect x="${x}" y="830" width="90" height="10" fill="#d8d3c0" opacity=".5"/>`;
+  return s;
+}
+function perspStreet(t, opt = {}) {
+  const vx = 270, vy = 430;
+  let s = sky(t);
+  s += `<path d="M0 ${vy - 330} L${vx - 40} ${vy - 40} L${vx - 40} ${vy} L0 960Z" fill="#3b3f5c" ${st}/><path d="M540 ${vy - 330} L${vx + 40} ${vy - 40} L${vx + 40} ${vy} L540 960Z" fill="#4a3b52" ${st}/>`;
+  const r = rand(8);
+  for (let i = 0; i < 9; i++) { const k = i / 9, kk = (i + .6) / 9;
+    const xl = lerp(0, vx - 40, k), xl2 = lerp(0, vx - 40, kk), xr = lerp(540, vx + 40, k), xr2 = lerp(540, vx + 40, kk);
+    const yt = (x) => lerp(vy - 330, vy - 40, x / (vx - 40)), yb = x => lerp(960, vy, x / (vx - 40));
+    const lit = r() < .4, lit2 = r() < .4;
+    s += `<path d="M${xl + 6} ${lerp(yt(xl), yb(xl), .25)} L${xl2 - 6} ${lerp(yt(xl2), yb(xl2), .25)} L${xl2 - 6} ${lerp(yt(xl2), yb(xl2), .45)} L${xl + 6} ${lerp(yt(xl), yb(xl), .45)}Z" fill="${lit ? '#ffcf6a' : '#1c2236'}" ${st} stroke-width="2"/>`;
+    const xm = 540 - xl, xm2 = 540 - xl2;
+    s += `<path d="M${xm - 6} ${lerp(yt(xl), yb(xl), .25)} L${xm2 + 6} ${lerp(yt(xl2), yb(xl2), .25)} L${xm2 + 6} ${lerp(yt(xl2), yb(xl2), .45)} L${xm - 6} ${lerp(yt(xl), yb(xl), .45)}Z" fill="${lit2 ? '#ffcf6a' : '#1c2236'}" ${st} stroke-width="2"/>`;
+  }
+  s += `<path d="M60 960 L${vx - 22} ${vy} L${vx + 22} ${vy} L480 960Z" fill="#262833"/><path d="M0 960 L${vx - 40} ${vy} L${vx - 22} ${vy} L60 960Z" fill="#4b4b57"/><path d="M540 960 L${vx + 40} ${vy} L${vx + 22} ${vy} L480 960Z" fill="#4b4b57"/>`;
+  for (let i = 0; i < 8; i++) { const k = Math.pow(i / 8, 1.8); s += `<rect x="${vx - 2 - k * 6}" y="${vy + k * 530}" width="${4 + k * 12}" height="${6 + k * 50}" fill="#d8d3c0" opacity=".6"/>`; }
+  [[.25, -1], [.25, 1], [.55, -1], [.55, 1], [.9, -1], [.9, 1]].forEach(([k, side]) => {
+    const kk = 1 - k; s += lampPost(vx + side * lerp(30, 240, kk * kk), lerp(vy, 960, kk * kk), lerp(.15, 1.1, kk * kk)); });
+  return s;
+}
+
+/* ---------- персонажи ---------- */
+function girl(o = {}) { // голова в (0,0)
+  const px = o.px || 0, py = o.py || 0, r = o.wide ? 19 : 15;
+  const brows = o.scared ? 'M-40 -24 L-14 -30 M14 -30 L40 -24' : 'M-40 -26 L-14 -24 M14 -24 L40 -26';
+  const mouth = o.mouth === 'o' ? `<ellipse cx="0" cy="44" rx="7" ry="9" fill="#5a1f1f" ${st}/>` : o.mouth === 'smile' ? `<path d="M-12 40 Q0 48 12 40" fill="none" ${st}/>` : o.mouth === 'tight' ? `<path d="M-10 44 Q0 40 10 44" fill="none" ${st}/>` : `<path d="M-8 44 L8 44" fill="none" ${st}/>`;
+  return `<g>
+    <path d="M-72 0 Q-80 -86 0 -88 Q80 -86 72 0 L80 150 Q40 168 0 160 Q-40 168 -80 150Z" fill="${HAIR}" ${st}/>
+    ${o.body !== false ? `<path d="M-118 240 Q-110 118 -40 98 L40 98 Q110 118 118 240Z" fill="${JACKET}" ${st}/>
+      <path d="M-40 98 L-22 140 L0 108 L22 140 L40 98" fill="${JD}" ${st}/><line x1="0" y1="110" x2="0" y2="240" stroke="#e8e2d0" stroke-width="3" stroke-dasharray="5 4"/>` : ''}
+    <rect x="-15" y="56" width="30" height="44" fill="${SKIN}" ${st}/>
+    <ellipse cx="0" cy="6" rx="60" ry="64" fill="${SKIN}" ${st}/>
+    <path d="M-62 4 Q-66 -72 0 -74 Q66 -72 62 4 Q54 -34 30 -40 Q8 -20 -18 -38 Q-44 -30 -62 4Z" fill="${HAIR}" ${st}/>
+    ${eye(-24, 8, r, px, py)}${eye(24, 8, r, px, py)}
+    <path d="${brows}" fill="none" ${st}/>
+    <ellipse cx="-38" cy="34" rx="10" ry="6" fill="#e88a8a" opacity=".55"/><ellipse cx="38" cy="34" rx="10" ry="6" fill="#e88a8a" opacity=".55"/>
+    <path d="M-2 20 Q-6 30 2 31" fill="none" stroke="${O}" stroke-width="2.5"/>${mouth}
+    ${o.sweat ? `<path d="M54 -22 Q62 -8 56 0 Q48 -6 54 -22Z" fill="#9fd0ff" ${st}/>` : ''}
+    ${o.phone ? `<g transform="translate(66 6) rotate(-12)"><rect x="-14" y="-38" width="28" height="62" rx="6" fill="#20232c" ${st}/><rect x="-9" y="-31" width="18" height="46" rx="3" fill="#9fc3ff"/></g>
+      <path d="M118 240 Q120 120 90 40 Q78 20 64 26 Q54 34 60 60 L80 240Z" fill="${JACKET}" ${st}/><ellipse cx="66" cy="24" rx="18" ry="16" fill="${SKIN}" ${st}/>` : ''}
+  </g>`;
+}
+function walker(w, o = {}) { // вид сбоку, ноги в (0,0), смотрит вправо
+  const a = Math.sin(w) * (o.amp ?? 24), b = -a;
+  const isMan = o.man, body = isMan ? HOOD : JACKET, dark = isMan ? HOODD : JD, leg = isMan ? '#2a3550' : '#2d2a3a';
+  const bob = Math.abs(Math.cos(w)) * 4;
+  const limb = (x, y, ang, len, col, wdt) => `<g transform="translate(${x} ${y}) rotate(${ang})"><rect x="${-wdt / 2}" y="0" width="${wdt}" height="${len}" rx="${wdt / 2}" fill="${col}" ${st}/></g>`;
+  let s = `<g transform="translate(0 ${-bob})">`;
+  s += limb(0, -150, b, 150, leg, 30) + `<g transform="rotate(${b} 0 -150)"><ellipse cx="12" cy="-2" rx="24" ry="11" fill="${isMan ? '#ddd' : '#f0ece2'}" ${st}/></g>`;
+  s += limb(0, -150, a, 150, leg, 30) + `<g transform="rotate(${a} 0 -150)"><ellipse cx="12" cy="-2" rx="24" ry="11" fill="${isMan ? '#ddd' : '#f0ece2'}" ${st}/></g>`;
+  s += `<path d="M-36 -150 Q-42 -250 -20 -290 L24 -290 Q44 -250 36 -150Z" fill="${body}" ${st}/>`;
+  if (isMan) {
+    s += `<path d="M-10 -210 Q14 -214 30 -200 L30 -176 Q10 -168 -10 -176Z" fill="${dark}" ${st}/>`;
+    s += `<g transform="translate(4 -330)"><path d="M-36 30 Q-46 -40 0 -46 Q44 -42 40 20 Q30 40 0 42 Q-26 40 -36 30Z" fill="${body}" ${st}/>
+      <path d="M8 -20 Q36 -20 38 12 Q30 32 10 30Z" fill="#0a0a10"/>${o.eyes ? `<circle cx="26" cy="2" r="3" fill="#fff"/>` : ''}</g>`;
+  } else {
+    s += limb(-4, -280, -a * .8, 120, dark, 24) + `<g transform="rotate(${-a * .8} -4 -280)"><circle cx="-4" cy="-158" r="12" fill="${SKIN}" ${st}/></g>`;
+    s += `<g transform="translate(6 -330)"><path d="M-40 -10 Q-40 -48 0 -50 Q38 -48 38 -14 L30 70 Q-10 80 -44 60Z" fill="${HAIR}" ${st}/>
+      <ellipse cx="6" cy="4" rx="34" ry="38" fill="${SKIN}" ${st}/><path d="M-30 -10 Q-26 -44 10 -42 Q40 -36 40 0 Q24 -24 -6 -22Z" fill="${HAIR}" ${st}/>
+      ${o.lookBack ? `<circle cx="-14" cy="4" r="7" fill="#fbf6ea" ${st} stroke-width="2.5"/><circle cx="-17" cy="4" r="3" fill="${O}"/>` : `<circle cx="26" cy="4" r="7" fill="#fbf6ea" ${st} stroke-width="2.5"/><circle cx="29" cy="4" r="3" fill="${O}"/>`}
+      <path d="M${o.lookBack ? -6 : 22} 24 L${o.lookBack ? -14 : 30} 24" ${st}/></g>`;
+  }
+  return s + '</g>';
+}
+function manFront(o = {}) { // ноги в (0,0)
+  const sway = o.sway || 0;
+  return `<g transform="rotate(${sway})">
+    <rect x="-44" y="-170" width="38" height="170" rx="14" fill="#2a3550" ${st}/><rect x="6" y="-170" width="38" height="170" rx="14" fill="#2a3550" ${st}/>
+    <ellipse cx="-26" cy="0" rx="28" ry="12" fill="#ddd" ${st}/><ellipse cx="26" cy="0" rx="28" ry="12" fill="#ddd" ${st}/>
+    <path d="M-70 -160 Q-80 -300 -40 -340 L40 -340 Q80 -300 70 -160Z" fill="${HOOD}" ${st}/>
+    <path d="M-50 -240 Q0 -226 50 -240 L54 -184 Q0 -172 -54 -184Z" fill="${HOODD}" ${st}/>
+    <path d="M-40 -236 Q-46 -214 -40 -196 M40 -236 Q46 -214 40 -196" fill="none" stroke="${O}" stroke-width="2" opacity=".6"/>
+    <path d="M-70 -160 Q-92 -250 -62 -320 L-48 -320 Q-62 -250 -54 -190Z" fill="${HOODD}" ${st}/><path d="M70 -160 Q92 -250 62 -320 L48 -320 Q62 -250 54 -190Z" fill="${HOODD}" ${st}/>
+    <path d="M-12 -330 L-16 -290 M12 -330 L16 -290" stroke="#ddd" stroke-width="3"/>
+    <path d="M-56 -350 Q-64 -440 0 -446 Q64 -440 56 -350 Q40 -326 0 -324 Q-40 -326 -56 -350Z" fill="${HOOD}" ${st}/>
+    <path d="M-38 -360 Q-40 -420 0 -424 Q40 -420 38 -360 Q24 -340 0 -340 Q-24 -340 -38 -360Z" fill="#07070c"/>
+    <circle cx="-13" cy="-382" r="3.6" fill="#fff" opacity="${o.eyes || 0}"/><circle cx="13" cy="-382" r="3.6" fill="#fff" opacity="${o.eyes || 0}"/>
+  </g>`;
+}
+function phoneHands(t, msgs, shake = 0) {
+  return `<g transform="translate(${270 + shake} 400)">
+    <circle cx="0" cy="-40" r="300" fill="url(#phoneGlow)"/>
+    <path d="M-250 560 Q-200 200 -150 120 L-110 150 Q-150 300 -150 560Z" fill="${JACKET}" ${st}/><path d="M250 560 Q200 200 150 120 L110 150 Q150 300 150 560Z" fill="${JACKET}" ${st}/>
+    <rect x="-130" y="-250" width="260" height="470" rx="34" fill="#1d2029" ${st}/><rect x="-116" y="-232" width="232" height="436" rx="22" fill="#eef1f6"/>
+    <rect x="-116" y="-232" width="232" height="62" rx="22" fill="#dfe4ec"/><circle cx="-80" cy="-200" r="18" fill="#9aa3b2"/><text x="-80" y="-194" text-anchor="middle" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="18">?</text>
+    <text x="-54" y="-205" fill="#20232c" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="13">Неизвестный</text><text x="-54" y="-189" fill="#6b7280" font-family="Arial,Helvetica,sans-serif" font-size="11">+7 ••• ••• •• ••</text>
+    ${msgs.map((m, i) => `<g transform="translate(-100 ${-140 + i * 70})" opacity="${m.op}"><rect width="${m.w}" height="52" rx="16" fill="#fff" stroke="#cfd5df" stroke-width="2"/>
+      <text x="14" y="32" fill="#20232c" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="16">${m.txt}</text></g>`).join('')}
+    <ellipse cx="-138" cy="40" rx="34" ry="70" fill="${SKIN}" ${st}/><ellipse cx="138" cy="40" rx="34" ry="70" fill="${SKIN}" ${st}/>
+    <path d="M-150 0 L-120 6 M-152 30 L-122 34 M-150 60 L-122 62 M150 0 L120 6 M152 30 L122 34 M150 60 L122 62" stroke="${O}" stroke-width="2" opacity=".5"/>
+  </g>`;
+}
+function bus(x, y) {
+  return `<g transform="translate(${x} ${y})"><rect x="0" y="-170" width="420" height="160" rx="22" fill="#e0b13a" ${st}/>
+    ${[0, 1, 2, 3, 4].map(i => `<rect x="${24 + i * 74}" y="-150" width="60" height="56" rx="6" fill="#ffe9a8" ${st} stroke-width="2.5"/>`).join('')}
+    <rect x="-10" y="-60" width="20" height="26" rx="4" fill="#ff3b3b" ${st}/><circle cx="0" cy="-48" r="30" fill="#ff3b3b" opacity=".25" filter="url(#soft)"/>
+    <circle cx="80" cy="-8" r="26" fill="#222" ${st}/><circle cx="340" cy="-8" r="26" fill="#222" ${st}/>
+    <rect x="300" y="-168" width="100" height="22" fill="#20232c"/><text x="350" y="-152" text-anchor="middle" fill="#ffb347" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="13">№ 47</text></g>`;
+}
+function shopWindow(t, refl, eyes) {
+  let s = `<rect width="540" height="960" fill="#1b1a24"/>
+    <rect x="30" y="90" width="480" height="640" fill="url(#glass)" ${st} stroke-width="6"/>
+    ${[110, 270, 430].map(x => `<g transform="translate(${x} 600)" opacity=".55"><circle cy="-260" r="30" fill="#c9cbd6" ${st}/><path d="M-50 -220 Q0 -236 50 -220 L60 0 L-60 0Z" fill="#8e5bb0" ${st}/></g>`).join('')}
+    <circle cx="270" cy="150" r="140" fill="url(#neon)"/>
+    <text x="270" y="166" text-anchor="middle" fill="#ff8cc0" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="38" stroke="#ff3d8b" stroke-width="2" opacity="${.75 + (Math.sin(t * 17) > .7 ? -.4 : .25)}">24 ЧАСА</text>`;
+  // отражения
+  s += `<g opacity="${.32 + refl * .15}"><g transform="translate(380 640) scale(.55)">${manFront({ eyes })}</g></g>`;
+  s += `<g opacity=".5" transform="translate(210 400) scale(1.05)">${girl({ px: 7, py: 0, wide: true, scared: true })}</g>`;
+  s += `<path d="M40 100 L220 730 M300 100 L470 730" stroke="#fff" stroke-width="40" opacity=".05"/>
+    <rect x="0" y="730" width="540" height="230" fill="#3c3b48" ${st}/>`;
+  return s;
+}
+function lookDown(t, red) {
+  return `<rect width="540" height="960" fill="#3a3a46"/>
+    ${[...Array(8)].map((_, i) => `<line x1="0" y1="${600 + i * 50}" x2="540" y2="${620 + i * 50}" stroke="${O}" stroke-width="2" opacity=".3"/>`).join('')}
+    <ellipse cx="200" cy="860" rx="60" ry="28" fill="#f0ece2" ${st}/><ellipse cx="340" cy="868" rx="60" ry="28" fill="#f0ece2" ${st}/>
+    <path d="M60 -20 Q40 300 110 570 L430 570 Q500 300 480 -20Z" fill="${JACKET}" ${st}/>
+    <line x1="270" y1="-20" x2="270" y2="570" stroke="#e8e2d0" stroke-width="4" stroke-dasharray="7 5"/>
+    <path d="M60 -20 Q-14 300 64 570 L126 548 Q96 300 126 -20Z" fill="${JD}" ${st}/><path d="M480 -20 Q554 300 476 570 L414 548 Q444 300 414 -20Z" fill="${JD}" ${st}/>
+    <ellipse cx="94" cy="590" rx="36" ry="30" fill="${SKIN}" ${st}/><ellipse cx="446" cy="590" rx="36" ry="30" fill="${SKIN}" ${st}/>
+    <rect width="540" height="960" fill="#ff1a1a" opacity="${red * .12}"/>`;
+}
+
+/* ---------- объекты части 2 ---------- */
+function crossSign(x, y, s, t) {
+  const on = .8 + (Math.sin(t * 19) > .85 ? -.5 : .2);
+  return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="90" fill="#3cff8a" opacity="${.18 * on}" filter="url(#blur)"/>
+    <path d="M-16 -48 H16 V-16 H48 V16 H16 V48 H-16 V16 H-48 V-16 H-16Z" fill="#3cff8a" opacity="${on}" ${st}/></g>`;
+}
+function pharmacyFront(t, k) { // k: 0 далеко .. 1 близко
+  const s = lerp(.35, 1.6, k), y = lerp(560, 760, k);
+  return `<g transform="translate(270 ${y}) scale(${s})">
+    <rect x="-200" y="-420" width="400" height="420" fill="#4a5a6e" ${st}/>
+    <rect x="-180" y="-250" width="220" height="200" fill="#fff6cf" ${st}/><rect x="-180" y="-250" width="220" height="200" fill="#ffe9a8" opacity=".5"/>
+    ${[0, 1, 2].map(i => `<rect x="${-170 + i * 70}" y="-150" width="50" height="10" fill="#9aa7b5"/><rect x="${-165 + i * 70}" y="-180" width="12" height="30" rx="3" fill="#e06a6a"/><rect x="${-145 + i * 70}" y="-175" width="12" height="25" rx="3" fill="#6aa6e0"/>`).join('')}
+    <rect x="70" y="-250" width="110" height="250" fill="#cfe7ff" ${st}/><rect x="70" y="-250" width="110" height="250" fill="#ffe9a8" opacity=".4"/>
+    <rect x="-200" y="-330" width="400" height="60" fill="#1f2a36" ${st}/>
+    <text x="0" y="-290" text-anchor="middle" fill="#3cff8a" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="34">АПТЕКА 24</text>
+    ${crossSign(150, -380, .5, t)}
+    <ellipse cx="0" cy="20" rx="300" ry="40" fill="#ffe9a8" opacity=".15"/></g>`;
+}
+function interior(t) {
+  let s = `<rect width="540" height="960" fill="#dfe8e3"/><rect y="0" width="540" height="40" fill="#f6fbff"/>
+    <rect x="0" y="40" width="540" height="10" fill="#cfd8d3"/>`;
+  for (let r = 0; r < 4; r++) { s += `<rect x="20" y="${110 + r * 110}" width="500" height="12" fill="#b8a48a" ${st}/>`;
+    const rr = rand(r + 5); for (let x = 36; x < 500; x += 34 + rr() * 10) { const h = 40 + rr() * 40; const c = ['#e06a6a', '#6aa6e0', '#f2d06b', '#8fd18f', '#f0f0f0'][Math.floor(rr() * 5)];
+      s += `<rect x="${x}" y="${110 + r * 110 - h}" width="26" height="${h}" rx="5" fill="${c}" ${st} stroke-width="2.5"/>`; } }
+  return s;
+}
+function counter(t, phoneGlow = 0) {
+  return `<rect x="0" y="600" width="540" height="360" fill="#e9eef2" ${st}/><rect x="0" y="590" width="540" height="24" fill="#bfc9d1" ${st}/>
+    <g transform="translate(400 560)"><rect x="-60" y="-40" width="120" height="70" rx="8" fill="#3a4250" ${st}/><rect x="-46" y="-30" width="92" height="30" fill="#7ff0b0"/><text x="0" y="-9" text-anchor="middle" fill="#123" font-family="DejaVu Sans Mono,monospace" font-size="14">00:09</text></g>
+    ${crossSign(80, 700, .6, t)}
+    <ellipse cx="270" cy="640" rx="160" ry="40" fill="#9fc3ff" opacity="${phoneGlow * (.35 + .25 * Math.sin(t * 8))}" filter="url(#blur)"/>`;
+}
+function pharmacist(o = {}) { // голова в (0,0)
+  const smile = o.smile || 0;
+  return `<g>
+    ${o.body !== false ? `<path d="M-130 260 Q-120 120 -44 100 L44 100 Q120 120 130 260Z" fill="#f7f9fb" ${st}/><path d="M-44 100 L0 170 L44 100" fill="#cfe3f5" ${st}/>
+      <rect x="44" y="150" width="40" height="44" rx="4" fill="#eef2f6" ${st} stroke-width="2.5"/><text x="64" y="178" text-anchor="middle" fill="#3cb371" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="20">+</text>` : ''}
+    <rect x="-16" y="56" width="32" height="46" fill="#ecc3a8" ${st}/>
+    <ellipse cx="0" cy="4" rx="60" ry="66" fill="#ecc3a8" ${st}/>
+    <path d="M-62 0 Q-70 -78 0 -80 Q70 -78 62 0 Q56 -46 0 -50 Q-56 -46 -62 0Z" fill="#c9c9d2" ${st}/><circle cx="0" cy="-86" r="26" fill="#c9c9d2" ${st}/>
+    ${o.eyesClosed ? `<path d="M-38 6 Q-24 ${smile > .5 ? -2 : 12} -10 6 M10 6 Q24 ${smile > .5 ? -2 : 12} 38 6" fill="none" ${st}/>` : `${eye(-24, 6, 11, o.px || 0, o.py || 0)}${eye(24, 6, 11, o.px || 0, o.py || 0)}`}
+    <circle cx="-24" cy="6" r="20" fill="none" stroke="#6b5b4b" stroke-width="3"/><circle cx="24" cy="6" r="20" fill="none" stroke="#6b5b4b" stroke-width="3"/><line x1="-4" y1="6" x2="4" y2="6" stroke="#6b5b4b" stroke-width="3"/>
+    <path d="M-40 -20 L-12 -18 M12 -18 L40 -20" fill="none" ${st}/>
+    <path d="M-2 18 Q-6 28 2 30" fill="none" stroke="${O}" stroke-width="2.5"/>
+    ${smile > 0 ? `<path d="M${-14 - smile * 18} 40 Q0 ${48 + smile * 18} ${14 + smile * 18} 40 Q0 ${46 + smile * 6} ${-14 - smile * 18} 40Z" fill="#5a1f1f" ${st}/>${smile > .6 ? `<path d="M-20 42 L20 42" stroke="#fff" stroke-width="4" opacity=".8"/>` : ''}` : `<path d="M-10 44 Q0 48 10 44" fill="none" ${st}/>`}
+    <ellipse cx="-40" cy="30" rx="10" ry="6" fill="#e88a8a" opacity=".45"/><ellipse cx="40" cy="30" rx="10" ry="6" fill="#e88a8a" opacity=".45"/>
+  </g>`;
+}
+function glassDoor(t, bell, outside = '') {
+  const sw = Math.sin(t * 14) * 22 * bell;
+  return `<rect width="540" height="960" fill="#dfe8e3"/>
+    <rect x="80" y="110" width="380" height="720" fill="#1b2340" ${st} stroke-width="6"/>
+    <svg x="80" y="110" width="380" height="720" viewBox="0 0 380 720"><rect width="380" height="720" fill="url(#nightSky)"/>
+      <rect y="520" width="380" height="200" fill="#4b4b57"/>${lampPost(270, 560, .75)}${outside}</svg>
+    <rect x="80" y="110" width="380" height="720" fill="#9fc3ff" opacity=".08"/><path d="M100 120 L240 820 M260 120 L420 820" stroke="#fff" stroke-width="30" opacity=".05"/>
+    <rect x="120" y="440" width="300" height="56" rx="6" fill="#d9dde3" ${st}/><text x="270" y="478" text-anchor="middle" fill="#3a4250" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="24">ОТКРЫТО</text>
+    <rect x="410" y="420" width="18" height="130" rx="8" fill="#b8bec8" ${st}/>
+    <g transform="translate(270 60) rotate(${sw})"><line x1="0" y1="0" x2="0" y2="40" stroke="${O}" stroke-width="3"/>
+      <path d="M-26 86 Q-26 40 0 38 Q26 40 26 86Z" fill="#e2b33a" ${st}/><circle cx="${sw * .3}" cy="92" r="7" fill="#c08a1a" ${st}/></g>
+    <rect x="0" y="830" width="540" height="130" fill="#c9d1d8" ${st}/>`;
+}
+function underCounter(t, ring) {
+  const sh = ring ? Math.sin(t * 70) * 3 : 0;
+  return `<rect width="540" height="960" fill="#2b2f38"/><rect x="0" y="0" width="540" height="140" fill="#e9eef2" ${st}/>
+    <rect x="30" y="700" width="480" height="20" fill="#4a3f36" ${st}/>
+    <g transform="translate(270 470)"><circle r="260" fill="url(#phoneGlow)" opacity="${ring}"/></g>
+    <g transform="translate(${270 + sh} 520) rotate(-8)">
+      <rect x="-90" y="-170" width="180" height="340" rx="26" fill="#f2a7c3" ${st}/><rect x="-78" y="-156" width="156" height="312" rx="18" fill="${ring ? '#1e2233' : '#0e1018'}"/>
+      ${ring ? `<text x="0" y="-100" text-anchor="middle" fill="#cfd6e6" font-family="Arial,Helvetica,sans-serif" font-size="13">входящий вызов</text>
+      <circle cx="0" cy="-36" r="34" fill="${JACKET}" ${st}/><text x="0" y="-24" text-anchor="middle" fill="#fff" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="30">♥</text>
+      <text x="0" y="28" text-anchor="middle" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="18">Сестрёнка</text>
+      <circle cx="-40" cy="110" r="22" fill="#e04848"/><circle cx="40" cy="110" r="22" fill="#38c172"/>` : ''}
+      <path d="M-40 -150 L40 140" stroke="#fff" stroke-width="3" opacity=".25"/><path d="M-60 -60 L-20 30 L20 -40" stroke="#fff" stroke-width="2" opacity=".2" fill="none"/>
+    </g>
+    ${ring ? [0, 1, 2].map(i => { const p = ((t * .8 + i / 3) % 1); return `<text x="${360 + p * 80}" y="${380 - p * 160}" fill="#9fc3ff" font-size="34" opacity="${1 - p}">♪</text>`; }).join('') : ''}`;
+}
+
+/* ---------- объекты части 3 ---------- */
+function withLook(jk, hair, fn) { const a = JACKET, b = JD, c = HAIR; JACKET = jk[0]; JD = jk[1]; if (hair) HAIR = hair; const r = fn(); JACKET = a; JD = b; HAIR = c; return r; }
+const TEE = ['#e9e4da', '#c9c3b6'], SIS = ['#3f6fb5', '#2c5390'], SISH = '#d9a648';
+function storage(t, light = 1) {
+  let s = `<rect width="540" height="960" fill="#1d1a22"/><rect x="0" y="700" width="540" height="260" fill="#2a2530"/>`;
+  const r = rand(3);
+  [[20, 520, 160, 180], [40, 380, 130, 140], [360, 540, 170, 160], [390, 420, 120, 120], [200, 600, 120, 100]].forEach(b => {
+    s += `<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="#8a6a45" ${st}/><path d="M${b[0]} ${b[1] + 26} H${b[0] + b[2]}" stroke="#6a4f32" stroke-width="10"/>
+      <text x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + 14}" text-anchor="middle" fill="#5a4128" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="18">+ ${Math.floor(r() * 90 + 10)}</text>`; });
+  return s + `<rect width="540" height="960" fill="#000" opacity="${.55 * (1 - light)}"/>`;
+}
+function storeDoor(t, hit, crack) {
+  const sh = hit ? Math.sin(t * 80) * 6 * hit : 0;
+  return `<rect width="540" height="960" fill="#1d1a22"/>
+    <g transform="translate(${270 + sh} 470)"><rect x="-170" y="-380" width="340" height="760" fill="#5b5f6b" ${st}/>
+    <rect x="-150" y="-360" width="300" height="320" fill="none" stroke="#4a4e59" stroke-width="4"/><rect x="-150" y="0" width="300" height="340" fill="none" stroke="#4a4e59" stroke-width="4"/>
+    <g transform="translate(110 -40)"><rect x="-10" y="-30" width="24" height="60" fill="#9aa0ab" ${st}/><rect x="${-60 + crack * 14}" y="-8" width="64" height="16" rx="5" fill="#c8ccd4" ${st}/><rect x="-80" y="-20" width="24" height="40" fill="#9aa0ab" ${st}/></g>
+    ${crack > 0 ? `<path d="M70 -60 L40 -20 L60 10 L30 60 M80 -40 L120 -90 M60 10 L100 40" stroke="#1a1a1a" stroke-width="${2 + crack * 3}" fill="none"/>` : ''}
+    <rect x="-170" y="380" width="340" height="12" fill="#ffe9a8" opacity="${.5 + .3 * Math.sin(t * 9)}"/></g>`;
+}
+function rope(x, y, s) { return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-110 150 Q0 175 110 150 M-112 180 Q0 205 112 180" stroke="#c9a46a" stroke-width="9" fill="none" ${''}/><path d="M-110 150 Q0 175 110 150 M-112 180 Q0 205 112 180" stroke="${O}" stroke-width="2" fill="none" opacity=".5"/></g>`; }
+function dialPhone(t, num, sent, msgOp) {
+  return `<g transform="translate(270 400)"><circle cx="0" cy="-40" r="300" fill="url(#phoneGlow)"/>
+    <path d="M-250 560 Q-200 200 -150 120 L-110 150 Q-150 300 -150 560Z" fill="${TEE[0]}" ${st}/><path d="M250 560 Q200 200 150 120 L110 150 Q150 300 150 560Z" fill="${TEE[0]}" ${st}/>
+    <rect x="-130" y="-250" width="260" height="470" rx="34" fill="#f2a7c3" ${st}/><rect x="-116" y="-232" width="232" height="436" rx="22" fill="#14182a"/>
+    <text x="0" y="-170" text-anchor="middle" fill="#9aa7c7" font-family="Arial,Helvetica,sans-serif" font-size="13">${sent ? 'вызов… 00:0' + Math.min(9, Math.floor(sent)) : 'экстренный вызов'}</text>
+    <text x="0" y="-110" text-anchor="middle" fill="#fff" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="56">${num}</text>
+    <g opacity="${msgOp}"><rect x="-100" y="-60" width="200" height="110" rx="16" fill="#2a3150"/><text x="0" y="-28" text-anchor="middle" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="15">Аптека на Садовой.</text>
+      <text x="0" y="-4" text-anchor="middle" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="15">Нас двое.</text><text x="0" y="22" text-anchor="middle" fill="#ff6b6b" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="15">Он здесь.</text></g>
+    <circle cx="0" cy="140" r="34" fill="#38c172"/><path d="M-14 136 Q-4 156 14 146" stroke="#fff" stroke-width="5" fill="none"/>
+    <ellipse cx="-138" cy="40" rx="34" ry="70" fill="${SKIN}" ${st}/><ellipse cx="138" cy="40" rx="34" ry="70" fill="${SKIN}" ${st}/></g>`;
+}
+function siren(t, k = 1) { const b = Math.sin(t * 14) > 0; return `<rect width="540" height="960" fill="${b ? '#2f6bff' : '#ff2f4f'}" opacity="${.22 * k}"/>`; }
+function policeCar(x, y, t, s = 1) {
+  const b = Math.sin(t * 14) > 0;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-200 -40 L-150 -110 L120 -110 L170 -40 L220 -30 L220 30 L-220 30 L-220 -30Z" fill="#f4f6fa" ${st}/>
+    <rect x="-220" y="-20" width="440" height="26" fill="#2f6bff"/><text x="0" y="0" text-anchor="middle" fill="#fff" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="20">ПОЛИЦИЯ</text>
+    <path d="M-140 -100 L-110 -50 L0 -50 L0 -100Z M20 -100 L20 -50 L140 -50 L110 -100Z" fill="#9fc3ff" ${st}/>
+    <rect x="-50" y="-134" width="46" height="24" rx="6" fill="#2f6bff" opacity="${b ? 1 : .35}" ${st}/><rect x="4" y="-134" width="46" height="24" rx="6" fill="#ff2f4f" opacity="${b ? .35 : 1}" ${st}/>
+    <circle cx="-130" cy="32" r="34" fill="#222" ${st}/><circle cx="130" cy="32" r="34" fill="#222" ${st}/></g>`;
+}
+function officer(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="-40" y="-170" width="34" height="170" rx="12" fill="#1f2a44" ${st}/><rect x="6" y="-170" width="34" height="170" rx="12" fill="#1f2a44" ${st}/>
+    <path d="M-64 -160 Q-72 -300 -36 -330 L36 -330 Q72 -300 64 -160Z" fill="#2b3a5e" ${st}/><rect x="-64" y="-200" width="128" height="16" fill="#111" />
+    <ellipse cx="0" cy="-380" rx="42" ry="46" fill="${SKIN}" ${st}/><path d="M-50 -400 Q0 -450 50 -400 L56 -392 L-56 -392Z" fill="#1f2a44" ${st}/><rect x="-58" y="-398" width="116" height="10" fill="#111"/>
+    <circle cx="-14" cy="-378" r="4" fill="${O}"/><circle cx="14" cy="-378" r="4" fill="${O}"/><path d="M-10 -356 L10 -356" ${st}/>
+    <path d="M-30 -300 l12 0 l-6 14z" fill="#e2b33a"/></g>`;
+}
+function gallery(t, k, last) {
+  let s = `<rect width="540" height="960" fill="#0f1220"/><rect x="40" y="110" width="460" height="560" rx="18" fill="#1a1f33" ${st}/>
+    <text x="60" y="146" fill="#9aa7c7" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="15">Галерея · 347 фото</text>`;
+  const r = rand(12); let i = 0;
+  for (let row = 0; row < 6; row++) for (let c = 0; c < 5; c++, i++) {
+    const x = 58 + c * 86, y = 166 + row * 82; const op = ease(k * 40 - i * .9); const isLast = i === 29;
+    const bg = ['#2b3566', '#3b3f5c', '#2f4a5a', '#4a3b52'][Math.floor(r() * 4)];
+    s += `<g opacity="${op}"><rect x="${x}" y="${y}" width="76" height="72" rx="6" fill="${bg}"/>
+      <rect x="${x + 30 + r() * 10}" y="${y + 30}" width="14" height="30" rx="5" fill="#cf2f36"/><circle cx="${x + 37 + r() * 4}" cy="${y + 24}" r="7" fill="#3a2420"/>
+      ${isLast && last ? `<rect x="${x - 3}" y="${y - 3}" width="82" height="78" rx="8" fill="none" stroke="#ff3b3b" stroke-width="4"/>` : ''}</g>`;
+  }
+  return s;
+}
+
+/* ---------- сцены ---------- */
+const T = {};
+function initTimes() {
+  T.ty2 = WE('прыгаешь') - .2; T.zhen = WE('женщина'); T.krasn = WE('красная'); T.za2 = WE('прилавком') - .15; T.zakr = WE('закрываешься'); T.temn = WE('темнота'); T.stuk = WE('стук');
+  T.ses = WE('сестрёнка'); T.eto = WE('это'); T.vdver = WE('бьют') - .3; T.raz = WE('раз'); T.dva = WE('два'); T.shch = WE('щеколда'); T.hv = WE('хватаешь') - .05;
+  T.sto = WE('сто'); T.dv12 = WE('двенадцать'); T.apt = WE('аптека'); T.dver3 = WE('вылетает') - .3; T.sin = WE('синий'); T.ego = WE('уводят') - .25; T.sestra = WE('сестра');
+  T.a = WE('а'); T.sotni = WE('сотни'); T.tvoya = WE('твоя'); T.poka = WE('пока');
+  T.FL = [0.05, T.raz, T.dva, T.dver3 + .3, T.poka];
+}
+const SCENES = () => [
+  [0, T.ty2, (t, k) => cam(glassDoor(t, 1, `<g transform="translate(190 ${lerp(700, 760, k)}) scale(${lerp(1.25, 1.5, k)})">${manFront({ eyes: 1 })}</g>`), lerp(1.05, 1.2, k), 270, 440), null],
+  [T.ty2, T.zhen - .05, (t, k) => { const j = ease(k * 1.4); return interior(t) + counter(t, 0) +
+      `<g transform="translate(${lerp(40, 460, j)} ${830 - Math.sin(j * Math.PI) * 300}) rotate(${Math.sin(j * Math.PI) * 15}) scale(.8)">${walker(t * 14, { amp: 30 })}</g>`; }, null],
+  [T.zhen - .05, T.za2, (t, k) => { const pull = ease((t - T.krasn + .3) / .6);
+    return cam(interior(t) + `<g transform="translate(220 400) scale(1.7)">${pharmacist({ smile: .35 })}</g>` +
+      `<g transform="translate(${lerp(500, 400, pull)} ${lerp(520, 480, pull)}) rotate(${-20 + Math.sin(t * 6) * 5})"><path d="M-80 -60 Q0 -90 80 -60 L100 120 Q0 140 -100 120Z" fill="${JACKET}" ${st}/><path d="M-80 -60 L-130 80 L-104 100 L-70 0Z M80 -60 L130 80 L104 100 L70 0Z" fill="${JD}" ${st}/><line x1="0" y1="-80" x2="0" y2="130" stroke="#e8e2d0" stroke-width="4" stroke-dasharray="7 5"/></g>` +
+      `<ellipse cx="${lerp(500, 400, pull) - 60}" cy="${lerp(520, 480, pull) - 50}" rx="30" ry="24" fill="#ecc3a8" ${st}/>` + counter(t, 0), lerp(1.05, 1.15, k), 270, 470);
+  }, t => t > T.krasn + .3 ? 'КУРТКА: <i>ПОТЕРЯНА</i>' : null],
+  [T.za2, T.temn - .05, (t, k) => storeDoor(t, 0, 0) + withLook(TEE, null, () => `<g transform="translate(${lerp(560, 300, ease((t - T.za2) / 1.5))} 900) scale(-1.2 1.2)">${walker(t * 12, { amp: t < T.zakr ? 30 : 0, lookBack: false })}</g>`),
+    t => t > T.zakr + .5 ? 'ЩЕКОЛДА: <i>ЗАКРЫТО</i>' : null],
+  [T.temn - .05, T.ses - .05, (t, k) => cam(storage(t, t > T.stuk ? .25 : .08), lerp(1, 1.3, ease((t - T.stuk) / 1.5)), 270, 560), t => t > T.stuk ? '🔊 СТУК: <i>ИЗ-ЗА КОРОБОК</i>' : null],
+  [T.ses - .05, T.vdver, (t, k) => cam(storage(t, lerp(.25, .75, ease((t - T.eto) / .8))) + withLook(SIS, SISH, () => `<g transform="translate(270 560) scale(2.2)">${girl({ px: 0, wide: true, scared: t < T.eto + 2, mouth: t < T.eto ? 'o' : 'tight' })}${rope(0, 0, 1)}</g>`), lerp(1.05, 1.15, k), 270, 520),
+    t => t > T.eto ? 'СЕСТРА: <i>ЖИВА</i>' : null],
+  [T.vdver, T.hv, (t, k) => { const hit = [T.vdver + .3, T.raz, T.dva].some(x => t > x && t < x + .35) ? 1 : 0;
+    return storeDoor(t, hit, t > T.shch ? ease((t - T.shch) / .8) : t > T.dva ? .3 : 0); }, t => t > T.raz ? `УДАРЫ: <i>${t > T.dva ? 2 : 1}</i>` : null],
+  [T.hv, T.dver3, (t, k) => `<rect width="540" height="960" fill="#1d1a22"/>` + dialPhone(t, t < T.sto ? '' : t < T.sto + .25 ? '1' : t < T.dv12 + .2 ? '11' : '112', t > T.apt ? (t - T.apt) : 0, fade(t, T.apt - .1)), t => t > T.apt ? 'ВЫЗОВ: <i>112</i>' : null],
+  [T.dver3, T.ego, (t, k) => { const fl = t > T.sin - .2 ? 1 : 0;
+    return sky(t) + houses(0, 600, 9, .7, .3) + `<rect y="600" width="540" height="360" fill="#4b4b57"/><rect y="760" width="540" height="200" fill="#262833"/>` + pharmacyFront(t, .55) +
+      `<g transform="translate(${lerp(-300, 270, ease((t - T.sin + .4) / 1))} 870)">${policeCar(0, 0, t, .9)}</g>` + siren(t, fl); }, t => t > T.sin ? '🚨 <i>ПОЛИЦИЯ</i>' : null],
+  [T.ego, T.sestra - .05, (t, k) => cam(sideStreet(t, 0) + DARK(.3) + `<g transform="translate(${lerp(330, 250, k)} 860) scale(.95)">${manFront({ eyes: 0 })}<rect x="-30" y="-168" width="60" height="14" rx="6" fill="#c8ccd4" ${st}/></g>` +
+      officer(lerp(470, 390, k), 860, .95) + siren(t, .8), 1.05, 270, 520), () => 'ЗАДЕРЖАН'],
+  [T.sestra - .05, T.a - .05, (t, k) => cam(sideStreet(t, 0) + DARK(.35) +
+      withLook(SIS, SISH, () => `<g transform="translate(370 560) scale(1.9)">${girl({ px: -8, mouth: 'smile' })}</g>`) +
+      withLook(TEE, null, () => `<g transform="translate(170 580) scale(1.9)">${girl({ px: 8, mouth: 'tight', sweat: true })}</g>`) +
+      `<ellipse cx="270" cy="900" rx="40" ry="30" fill="${SKIN}" ${st}/>` + siren(t, .4), lerp(1, 1.08, k), 270, 520), null],
+  [T.a - .05, T.tvoya - .05, (t, k) => gallery(t, (t - T.a) / 6, false), t => t > T.sotni ? 'ФОТО: <i>347</i>' : 'УЛИКА: ТЕЛЕФОН'],
+  [T.tvoya - .05, END, (t, k) => cam(gallery(t, 1, true), lerp(1, 2.6, ease((t - T.tvoya) / 1.6)), 58 + 4 * 86 + 38, 166 + 5 * 82 + 36) +
+      `<g opacity="${fade(t, T.poka + .6, .3)}" transform="translate(270 ${lerp(60, 120, fade(t, T.poka + .6, .4))})"><rect x="-200" y="-36" width="400" height="72" rx="18" fill="#ffffff" ${st}/>
+      <circle cx="-160" cy="0" r="18" fill="${JACKET}"/><text x="-130" y="-6" fill="#20232c" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="16">Новое фото · 00:14</text>
+      <text x="-130" y="16" fill="#6b7280" font-family="Arial,Helvetica,sans-serif" font-size="13">загружено с другого устройства</text></g>`, null],
+];
+const DARK = a => `<rect width="540" height="960" fill="#05060c" opacity="${a}"/>`;
+
+/* ---------- кадр ---------- */
+const $ = id => document.getElementById(id);
+let LIST = null, lastCap = null;
+function render(t) {
+  if (!LIST) { initTimes(); LIST = SCENES(); }
+  const end = t >= END;
+  $('end').style.display = end ? 'flex' : 'none';
+  $('turb').setAttribute('seed', Math.floor(t * 24) % 9);
+  if (end) { const g = (t * 30 | 0) % 6 < 2 ? 5 : 2; $('endA').style.textShadow = `${-g}px 0 #ff2a5a, ${g}px 0 #23e6ff`; $('tag').style.display = 'none'; $('cap').innerHTML = ''; return; }
+  const sc = LIST.find(s => t >= s[0] && t < s[1]) || LIST[LIST.length - 1];
+  $('world').innerHTML = sc[2](t, (t - sc[0]) / (sc[1] - sc[0]));
+  const tg = sc[3] ? sc[3](t) : null;
+  $('tag').style.display = tg ? 'block' : 'none'; if (tg) $('tagTxt').innerHTML = tg;
+  const ch = CHUNKS.find(c => t >= c.from && t < c.to);
+  if (ch !== lastCap) { lastCap = ch; $('cap').innerHTML = ch ? ch.map(w => `<span class="${isRed(w[0]) ? 'r' : ''}">${w[0].replace(/[«»]/g, '')}</span>`).join(' ') : ''; }
+  let fl = 0; for (const kk of T.FL) { const d = t - kk; if (d > 0 && d < .14) fl = .25 * (1 - d / .14); }
+  $('flash').setAttribute('opacity', fl);
+}
+window.render = render; window.TOTAL = TOTAL;
+const qt = new URLSearchParams(location.search).get('t');
+if (qt !== null) render(+qt);
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render((performance.now() - t0) / 1000 % TOTAL); requestAnimationFrame(loop); })(); }
+</script>
+</body>
+</html>
