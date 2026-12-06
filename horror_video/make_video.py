@@ -210,10 +210,12 @@ def bg_peephole():
 GRAIN = [np.repeat(np.repeat(rng.standard_normal((H // 3 + 1, W // 3 + 1, 1)).astype(np.float32), 3, 0), 3, 1)[:H, :W] * 5
          for _ in range(6)]
 BG = {k[3:]: v for k, v in globals().items() if k.startswith("bg_")}
+from backgrounds import BG as _COLOR_BG
+BG.update(_COLOR_BG)
 BG_CACHE = {k: np.asarray(f(), np.float32) for k, f in BG.items()}
 
 yy, xx = np.mgrid[0:H, 0:W]
-VIGNETTE = (1 - 0.85 * (((xx - W / 2) / (W / 1.6)) ** 2 + ((yy - H / 2) / (H / 1.4)) ** 2)).clip(0.08, 1)[..., None].astype(np.float32)
+VIGNETTE = (1 - 0.6 * (((xx - W / 2) / (W / 1.6)) ** 2 + ((yy - H / 2) / (H / 1.4)) ** 2)).clip(0.08, 1)[..., None].astype(np.float32)
 
 # ------------------------------------------------------------------ звук
 N = int(TOTAL * SR) + SR
@@ -373,7 +375,7 @@ def render_scene_frame(s, lt, dur, reveal):
         bgimg = Image.fromarray(bg[y0:y0 + ch, x0:x0 + cw].astype(np.uint8)).resize((W, H), Image.BILINEAR)
     else:
         bgimg = Image.fromarray(bg.astype(np.uint8))
-    dim = 0.85 if kind == "text" else 0.9
+    dim = 1.0 if kind == "text" else 0.95
     frame = Image.fromarray((np.asarray(bgimg, np.float32) * dim).astype(np.uint8))
     d = ImageDraw.Draw(frame)
 
