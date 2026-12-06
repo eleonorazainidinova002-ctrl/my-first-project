@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>THE FOG — Part 1</title>
+<style>
+  html,body{margin:0;background:#000}
+  #stage{position:relative;width:540px;height:960px;overflow:hidden;background:#07090f;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif}
+  #stage svg{position:absolute;inset:0}
+  #cap{position:absolute;left:18px;right:18px;top:660px;text-align:center;font-weight:900;font-size:35px;line-height:1.12;color:#fff;text-transform:uppercase;
+       -webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 0 18px #000}
+  #cap .y{color:#ffd23a} #cap .r{color:#ff3b3b}
+  #clock{position:absolute;left:0;right:0;top:58px;text-align:center;font-family:"DejaVu Sans Mono",monospace;font-weight:700;font-size:13px;letter-spacing:2px;color:#ffd23a;text-shadow:0 0 8px #ffd23a88}
+  #part{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05060a}
+  #part span{font-size:78px;font-weight:900;color:#fff;letter-spacing:2px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" width="540" height="960" viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="bigglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="fogf" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence id="fogturb" type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 .78  0 0 0 0 .82  0 0 0 0 .86  0 0 0 1.3 -.35"/></filter>
+      <filter id="grain"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter>
+      <radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
+      <linearGradient id="fogGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c2cc" stop-opacity="0"/><stop offset=".25" stop-color="#b9c2cc" stop-opacity=".55"/><stop offset="1" stop-color="#d6dce2" stop-opacity=".85"/></linearGradient>
+    </defs>
+    <g id="world"></g>
+    <rect width="540" height="960" filter="url(#grain)" opacity=".06"/>
+    <rect width="540" height="960" fill="url(#vig)"/>
+    <rect id="flash" width="540" height="960" fill="#ff2020" opacity="0"/>
+  </svg>
+  <div id="clock"></div>
+  <div id="cap"></div>
+  <div id="part"><span id="partTxt">PART 2</span></div>
+</div>
+<script>
+/* WORDS_START */
+const WORDS = [["At", 0.2, 0.24], ["2:47", 0.32, 1.04], ["AM,", 1.2, 2.0], ["your", 2.08, 2.24], ["phone", 2.32, 2.56], ["screams.", 2.72, 3.44], ["Emergency", 4.32, 4.64], ["alert.", 4.72, 5.32], ["Dense", 5.52, 5.84], ["fog.", 5.92, 6.52], ["Stay", 6.72, 6.96], ["indoors.", 7.04, 7.84], ["Seal", 8.0, 8.32], ["every", 8.48, 8.72], ["vent.", 8.8, 9.44], ["Do", 9.52, 9.6], ["NOT", 9.76, 10.0], ["let", 10.16, 10.32], ["anyone", 10.48, 10.8], ["in.", 10.96, 11.2], ["You", 11.92, 12.0], ["live", 12.08, 12.16], ["on", 12.24, 12.32], ["the", 12.4, 12.48], ["fourth", 12.56, 12.8], ["floor", 12.88, 13.2], ["of", 13.28, 13.36], ["a", 13.44, 13.52], ["nine-story", 13.6, 14.24], ["building.", 14.32, 14.88], ["And", 15.36, 15.44], ["the", 15.52, 15.6], ["fog", 15.68, 16.08], ["is", 16.32, 16.56], ["already", 16.84, 17.12], ["on", 17.2, 17.28], ["the", 17.36, 17.4], ["street.", 17.44, 18.12], ["It", 18.528, 18.56], ["rises", 18.64, 19.04], ["one", 19.2, 19.36], ["floor", 19.44, 19.76], ["every", 20.0, 20.24], ["hour.", 20.32, 20.8], ["That", 21.36, 21.52], ["gives", 21.6, 21.76], ["you", 21.84, 21.92], ["about", 22.0, 22.32], ["two", 22.72, 22.88], ["hours.", 22.96, 23.467], ["First", 24.493, 24.56], ["—", 24.96, 25.04], ["tape", 25.12, 25.2], ["the", 25.28, 25.32], ["vents.", 25.36, 25.96], ["Every", 26.16, 26.48], ["single", 26.64, 26.96], ["one.", 27.04, 27.68], ["Second", 28.0, 28.4], ["—", 28.8, 28.84], ["fill", 28.88, 29.04], ["the", 29.12, 29.16], ["bathtub.", 29.2, 29.84], ["When", 30.16, 30.24], ["the", 30.32, 30.4], ["fog", 30.48, 30.72], ["comes,", 30.8, 31.36], ["the", 31.4, 31.44], ["water", 31.52, 31.76], ["stops.", 31.84, 32.6], ["Third", 32.88, 33.2], ["—", 33.6, 33.64], ["charge", 33.68, 34.0], ["everything.", 34.16, 34.8], ["Phone.", 35.12, 35.64], ["Power", 35.76, 36.0], ["bank.", 36.08, 36.4], ["Flashlight.", 36.56, 37.2], ["Fourth", 37.76, 38.16], ["—", 38.56, 38.587], ["a", 38.613, 38.64], ["wet", 38.72, 38.88], ["towel", 38.96, 39.36], ["under", 39.44, 39.6], ["the", 39.68, 39.72], ["door.", 39.76, 40.16], ["At", 40.88, 40.96], ["3:30,", 41.12, 42.0], ["the", 42.04, 42.08], ["building", 42.16, 42.48], ["group", 42.56, 42.72], ["chat", 42.8, 43.04], ["goes", 43.12, 43.28], ["quiet.", 43.44, 43.92], ["The", 44.4, 44.56], ["first", 44.68, 44.8], ["floor", 44.88, 45.12], ["stops", 45.2, 45.44], ["answering.", 45.52, 46.24], ["Then", 46.48, 46.64], ["the", 46.68, 46.72], ["second.", 46.8, 47.6], ["At", 48.048, 48.08], ["4:10,", 48.16, 49.12], ["someone", 49.2, 49.52], ["knocks", 49.6, 49.92], ["on", 49.96, 50.0], ["your", 50.08, 50.16], ["door.", 50.24, 50.76], ["\"Please,", 51.027, 51.76], ["it's", 51.84, 52.0], ["Anna,", 52.08, 52.64], ["from", 52.72, 52.8], ["the", 52.84, 52.88], ["second", 52.96, 53.2], ["floor.", 53.28, 54.08], ["The", 54.12, 54.16], ["fog", 54.32, 54.56], ["is", 54.64, 54.72], ["in", 54.76, 54.8], ["the", 54.84, 54.88], ["stairwell.", 54.96, 55.72], ["Let", 55.92, 56.08], ["me", 56.16, 56.24], ["in.\"", 56.32, 56.704], ["You", 57.36, 57.44], ["don't", 57.52, 57.76], ["move.", 57.84, 58.347], ["The", 60.48, 60.56], ["knocking", 60.64, 61.04], ["stops.", 61.12, 61.888], ["Then", 62.8, 63.04], ["it", 63.36, 63.52], ["starts", 63.6, 63.84], ["again.", 63.92, 64.52], ["Only", 64.8, 65.04], ["now…", 65.12, 65.84], ["it's", 65.92, 66.08], ["coming", 66.16, 66.4], ["from", 66.48, 66.56], ["your", 66.64, 66.8], ["window.", 66.88, 67.387], ["You're", 68.08, 68.24], ["on", 68.28, 68.32], ["the", 68.4, 68.48], ["fourth", 68.64, 68.88], ["floor.", 68.96, 69.68]];
+/* WORDS_END */
+const YEL = ['phone', 'fourth', 'nine', 'hour', 'two', 'vents', 'bathtub', 'water', 'charge', 'towel', 'quiet', 'anna', 'stairwell', 'move', 'stops', 'again'];
+const RED = ['screams', 'alert', 'fog', 'not', 'anyone', 'first', 'second', 'knocks', 'window', 'floor.'];
+const norm = w => w.toLowerCase().replace(/[^a-z0-9']/g, '').replace(/'/g, '');
+function WE(word, n = 1) { let c = 0; for (const w of WORDS) if (norm(w[0]) === word && ++c === n) return w[1]; throw new Error('no word ' + word + ' #' + n); }
+const LAST = WORDS[WORDS.length - 1][2];
+const END = LAST + 2.6, TOTAL = END + 2.4;
+
+// субтитры по 1–3 слова
+const CHUNKS = [];
+{ let c = [];
+  const flush = () => { if (c.length) CHUNKS.push(c); c = []; };
+  WORDS.forEach((w, i) => {
+    if (w[0] === '—') { flush(); c.push(w); return; }
+    c.push(w);
+    const next = WORDS[i + 1];
+    if (/[.,:…!?"]$/.test(w[0]) || c.filter(x => x[0] !== '—').length >= 3 || (next && next[0] === '—')) flush();
+  }); flush();
+  CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; c.from = c[0][1] - .05; const last = c[c.length - 1][2]; c.to = n ? Math.min(n[0][1] - .05, last + .6) : last + .8; });
+}
+function capClass(w) {
+  const n = norm(w);
+  if (n === 'floor' && w.endsWith('.') && w === WORDS[WORDS.length - 1][0]) return 'r';
+  if (RED.includes(n) || RED.includes(w.toLowerCase())) return 'r';
+  if (YEL.includes(n)) return 'y';
+  return '';
+}
+
+/* ---------- утилиты ---------- */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
+const lerp = (a, b, k) => a + (b - a) * clamp(k);
+const fade = (t, at, d = .35) => ease((t - at) / d);
+function rand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const C = { cyan: '#3ad1ff', red: '#ff3b3b', yel: '#ffd23a', grn: '#39e07a', gray: '#8b95a5', panel: '#0d1220' };
+const MONO = 'font-family="DejaVu Sans Mono,monospace"';
+
+function label(x, y, title, sub, color, op = 1, w = null) {
+  w = w || Math.max(title.length * 9.2 + 40, sub ? sub.length * 5.6 + 40 : 0);
+  return `<g transform="translate(${x} ${y})" opacity="${op}">
+    <rect x="0" y="0" width="${w}" height="${sub ? 36 : 26}" rx="5" fill="#0a0e18" stroke="${color}" stroke-width="1.6" filter="url(#glow)"/>
+    <rect x="8" y="8" width="10" height="10" rx="2" fill="none" stroke="${color}" stroke-width="1.4"/>
+    <text x="26" y="18" fill="${color === C.gray ? '#cfd6e0' : '#fff'}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="13">${title}</text>
+    ${sub ? `<text x="26" y="30" fill="${color}" ${MONO} font-size="8" opacity=".85">${sub}</text>` : ''}
+  </g>`;
+}
+function skyline(tint = '#ffd27a', seed = 2, op = 1) {
+  const r = rand(seed); let s = `<g opacity="${op}">`;
+  for (let x = 0; x < 540;) {
+    const w = 30 + r() * 40, h = 90 + r() * 170; s += `<rect x="${x}" y="${960 - h}" width="${w}" height="${h}" fill="#0b0e17"/>`;
+    for (let yy = 960 - h + 10; yy < 950; yy += 14) for (let xx = x + 6; xx < x + w - 6; xx += 10) if (r() < .25) s += `<rect x="${xx}" y="${yy}" width="4" height="6" fill="${tint}" opacity="${.35 + r() * .5}"/>`;
+    x += w + 2;
+  }
+  return s + '</g>';
+}
+function fogBand(top, t, h = 960) {
+  const wave = [...Array(10)].map((_, i) => `${i * 60},${top + Math.sin(t * 1.2 + i * .9) * 8}`).join(' L');
+  return `<g><path d="M0 ${h} L${wave} L540,${top} L540 ${h}Z" fill="url(#fogGrad)"/>
+    <rect x="0" y="${top - 30}" width="540" height="${h - top + 30}" filter="url(#fogf)" opacity=".55" transform="translate(${(t * 12) % 40 - 20} 0)"/></g>`;
+}
+
+/* ---------- объекты ---------- */
+function phoneAlert(t, shown) {
+  const pulse = .55 + Math.sin(t * 7) * .35;
+  const lines = ['STAY INDOORS', 'SEAL ALL VENTS', 'DO NOT LET ANYONE IN'];
+  return `<g transform="translate(270 330)">
+    <rect x="-125" y="-215" width="250" height="430" rx="34" fill="#140608" stroke="#ff3b3b" stroke-width="3" opacity="${pulse}" filter="url(#bigglow)"/>
+    <rect x="-118" y="-208" width="236" height="416" rx="30" fill="#1a0a0d" stroke="#5a1a1e" stroke-width="2"/>
+    <text x="-95" y="-182" fill="#c66" ${MONO} font-size="10">02:47</text><text x="95" y="-182" fill="#c66" ${MONO} font-size="10" text-anchor="end">SOS</text>
+    <path d="M0 -150 L40 -82 L-40 -82Z" fill="#ff3b3b" filter="url(#glow)"/><rect x="-4" y="-132" width="8" height="28" fill="#1a0a0d"/><circle cy="-94" r="4.5" fill="#1a0a0d"/>
+    <text y="-44" text-anchor="middle" fill="#fff" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="21">EMERGENCY</text>
+    <text y="-18" text-anchor="middle" fill="#fff" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="21">ALERT</text>
+    <text y="2" text-anchor="middle" fill="#ff6b6b" ${MONO} font-size="9">DENSE FOG · THREAT LEVEL: RED</text>
+    ${lines.map((l, i) => `<text y="${44 + i * 30}" text-anchor="middle" fill="${i === 2 ? '#ff4b4b' : '#fff'}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="${i === 2 ? 15 : 17}" opacity="${shown[i]}">${l}</text>`).join('')}
+  </g>`;
+}
+// здание: 9 этажей
+const B = { x: 150, w: 240, top: 150, fh: 50, floors: 9, cols: 5 };
+const floorY = f => B.top + (B.floors - f) * B.fh; // верх этажа f (1..9)
+function building(t, fog, opt = {}) {
+  let s = `<rect x="${B.x}" y="${B.top}" width="${B.w}" height="${B.fh * B.floors}" fill="#0e1322" stroke="#2a3550" stroke-width="2"/>`;
+  const r = rand(9);
+  for (let f = 1; f <= B.floors; f++) for (let c = 0; c < B.cols; c++) {
+    const x = B.x + 14 + c * 45, y = floorY(f) + 12, me = f === 4 && c === 2;
+    const lit = r() < .45;
+    const dead = opt.deadFloors && opt.deadFloors.includes(f);
+    s += `<rect x="${x}" y="${y}" width="30" height="28" fill="${me ? C.yel : dead ? '#1a1f2c' : lit ? '#d9a54a' : '#161c2c'}" opacity="${me ? 1 : lit && !dead ? .8 : 1}" ${me ? 'filter="url(#glow)"' : ''}/>`;
+  }
+  for (let f = 1; f <= B.floors; f++) s += `<text x="${B.x - 10}" y="${floorY(f) + 30}" fill="#4b5873" ${MONO} font-size="10" text-anchor="end">${f}</text>`;
+  s += `<rect x="0" y="${B.top + B.fh * B.floors}" width="540" height="300" fill="#090c14"/>`;
+  if (opt.figure) s += `<g transform="translate(${B.x + 14 + 2 * 45 + 44} ${floorY(4) + 6})" opacity="${opt.figure}"><ellipse cx="0" cy="0" rx="9" ry="11" fill="#000"/><path d="M-8 8 Q0 50 -4 70 M8 8 Q14 40 10 70 M-6 14 L-26 -4 M6 14 L22 0" stroke="#000" stroke-width="7" stroke-linecap="round"/><circle cx="-3" cy="-1" r="1.6" fill="#e8eeff"/><circle cx="4" cy="-1" r="1.6" fill="#e8eeff"/></g>`;
+  const fogTop = B.top + B.fh * B.floors - fog * B.fh;
+  s += fogBand(fogTop, t);
+  return s;
+}
+function checklist(x, y, items, done, active) {
+  let s = `<g transform="translate(${x} ${y})"><rect width="380" height="${36 + items.length * 30}" rx="10" fill="#0b101c" stroke="#26314a" stroke-width="1.5"/>
+    <text x="16" y="22" fill="#7f8aa3" ${MONO} font-size="9">CHECKLIST · BEFORE THE FOG ARRIVES</text>`;
+  items.forEach((it, i) => {
+    const d = done[i], a = i === active;
+    s += `<g transform="translate(16 ${40 + i * 30})"><rect width="16" height="16" rx="3" fill="${d ? '#0f2a1a' : 'none'}" stroke="${d ? C.grn : a ? C.yel : '#56607a'}" stroke-width="1.8"/>
+      ${d ? `<path d="M3 8 L7 12 L13 4" fill="none" stroke="${C.grn}" stroke-width="2.4"/>` : ''}
+      <text x="28" y="13" fill="${d ? '#fff' : a ? C.yel : '#7f8aa3'}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="13">${it}</text></g>`;
+  });
+  return s + '</g>';
+}
+function ventIcon(k) {
+  let s = `<g transform="translate(270 290)"><rect x="-90" y="-60" width="180" height="120" rx="10" fill="#111727" stroke="${C.cyan}" stroke-width="2" filter="url(#glow)"/>`;
+  for (let i = 0; i < 6; i++) s += `<rect x="-70" y="${-46 + i * 17}" width="140" height="7" rx="3" fill="#2a3550"/>`;
+  s += `<g opacity="${k}"><rect x="-110" y="-14" width="220" height="28" fill="#c9b48a" opacity=".9" transform="rotate(${-28})"/><rect x="-110" y="-14" width="220" height="28" fill="#c9b48a" opacity=".9" transform="rotate(28)"/></g>`;
+  return s + `<text y="96" text-anchor="middle" fill="${C.cyan}" ${MONO} font-size="10">VENTS SEALED: ${Math.round(k * 4)}/4</text></g>`;
+}
+function tankIcon(k) {
+  const L = Math.round(k * 180);
+  return `<g transform="translate(270 290)"><text x="-90" y="-78" fill="#7f8aa3" ${MONO} font-size="9">WATER SUPPLY</text>
+    <text x="-90" y="-54" fill="${k > .05 ? C.cyan : '#fff'}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="26" filter="url(#glow)">${L} L</text>
+    <rect x="-100" y="-30" width="200" height="90" rx="26" fill="#0b101c" stroke="#e8eef8" stroke-width="3"/>
+    <clipPath id="tk"><rect x="-96" y="-26" width="192" height="82" rx="22"/></clipPath>
+    <rect x="-96" y="${56 - 82 * k}" width="192" height="${82 * k}" fill="${C.cyan}" opacity=".85" clip-path="url(#tk)" filter="url(#glow)"/>
+    <path d="M60 -30 V-60 H100 V-40" fill="none" stroke="#e8eef8" stroke-width="3"/></g>`;
+}
+function batteryIcon(k) {
+  const p = Math.round(lerp(12, 100, k)), col = p < 30 ? C.red : p < 70 ? C.yel : C.grn;
+  return `<g transform="translate(270 290)"><path d="M-6 -86 L-14 -62 H-2 L-8 -40 L10 -70 H-2 L4 -86Z" fill="${C.yel}" filter="url(#glow)"/>
+    <rect x="-110" y="-30" width="210" height="80" rx="12" fill="#0b101c" stroke="#e8eef8" stroke-width="3"/><rect x="104" y="-6" width="10" height="32" rx="3" fill="#e8eef8"/>
+    <rect x="-102" y="-22" width="${194 * p / 100}" height="64" rx="7" fill="${col}" filter="url(#glow)"/>
+    <text x="-4" y="22" text-anchor="middle" fill="#fff" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="34" stroke="#000" stroke-width="5" paint-order="stroke">${p}%</text>
+    ${['PHONE', 'POWER BANK', 'FLASHLIGHT'].map((n, i) => label(-160 + i * 112, 76, n, '', C.cyan, 1, 100)).join('')}</g>`;
+}
+function doorGap(k) {
+  return `<g transform="translate(270 280)"><rect x="-80" y="-120" width="160" height="220" fill="#24160f" stroke="#4a3324" stroke-width="3"/>
+    <circle cx="50" cy="-10" r="7" fill="#8b7a5a"/><rect x="-120" y="100" width="240" height="10" fill="#141a28"/>
+    <rect x="${lerp(-260, -86, ease(k))}" y="92" width="172" height="18" rx="8" fill="#6b8aa8" stroke="${C.cyan}" stroke-width="1.5"/>
+    <text y="140" text-anchor="middle" fill="${C.cyan}" ${MONO} font-size="10">GAP UNDER DOOR: ${k > .95 ? 'BLOCKED' : 'OPEN'}</text></g>`;
+}
+function chat(t, msgs, floorsDead) {
+  let s = `<g transform="translate(90 120)"><rect width="360" height="430" rx="30" fill="#0b0f19" stroke="#2a3550" stroke-width="2"/>
+    <text x="24" y="38" fill="#fff" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="15">BUILDING 7 · CHAT</text><text x="24" y="54" fill="#6b7690" ${MONO} font-size="9">9 floors · 34 members</text>`;
+  msgs.forEach((m, i) => {
+    s += `<g transform="translate(24 ${78 + i * 56})" opacity="${m.op}"><rect width="${m.w}" height="44" rx="12" fill="${m.dim ? '#141926' : '#1b2336'}"/>
+      <text x="12" y="17" fill="${m.c}" ${MONO} font-size="9">${m.who}</text><text x="12" y="34" fill="${m.dim ? '#6b7690' : '#e6ebf5'}" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12">${m.txt}</text></g>`;
+  });
+  s += `<g transform="translate(24 312)"><text fill="#6b7690" ${MONO} font-size="9" y="0">FLOOR STATUS</text>`;
+  for (let f = 1; f <= 9; f++) {
+    const dead = floorsDead[f] || 0;
+    s += `<g transform="translate(${(f - 1) * 35} 14)"><circle cx="12" cy="12" r="11" fill="${dead > .5 ? '#2a0d10' : '#0f2a1a'}" stroke="${dead > .5 ? C.red : C.grn}" stroke-width="2" filter="url(#glow)"/>
+      <text x="12" y="16" text-anchor="middle" fill="#fff" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="11">${f}</text>
+      ${dead > .5 ? `<text x="12" y="42" text-anchor="middle" fill="${C.red}" ${MONO} font-size="7">NO</text><text x="12" y="51" text-anchor="middle" fill="${C.red}" ${MONO} font-size="7">REPLY</text>` : ''}</g>`;
+  }
+  return s + '</g></g>';
+}
+function door(sh, peep = 0) {
+  return `<g transform="translate(${270 + sh} 330)">
+    <rect x="-150" y="-260" width="300" height="560" fill="#1b120c" stroke="#3a2a20" stroke-width="4"/>
+    <rect x="-130" y="-240" width="260" height="230" fill="none" stroke="#2b1d15" stroke-width="3"/><rect x="-130" y="10" width="260" height="270" fill="none" stroke="#2b1d15" stroke-width="3"/>
+    <circle cx="0" cy="-150" r="10" fill="#4b5263" stroke="#22262f" stroke-width="3"/><circle cx="0" cy="-150" r="4" fill="#ffd27a" opacity="${peep}" filter="url(#glow)"/>
+    <path d="M40 -20 Q70 10 90 -8 Q100 -20 108 -10" fill="none" stroke="#9aa0ab" stroke-width="3" stroke-dasharray="5 4"/><circle cx="110" cy="-12" r="6" fill="none" stroke="#9aa0ab" stroke-width="3"/>
+    <rect x="60" y="30" width="60" height="16" rx="6" fill="#9aa0ab"/><circle cx="95" cy="80" r="7" fill="#9aa0ab"/><circle cx="95" cy="-30" r="7" fill="#9aa0ab"/>
+  </g>`;
+}
+function plan(t, knockDoor, knockWin) {
+  const p = .5 + Math.sin(t * 5) * .5;
+  return `<g transform="translate(270 330)">
+    <rect x="-180" y="-200" width="360" height="400" fill="none" stroke="#3a4766" stroke-width="4"/>
+    <line x1="-180" y1="-20" x2="40" y2="-20" stroke="#3a4766" stroke-width="3"/><line x1="40" y1="-200" x2="40" y2="80" stroke="#3a4766" stroke-width="3"/>
+    <text x="-170" y="-180" fill="#4b5873" ${MONO} font-size="9">BEDROOM</text><text x="50" y="-180" fill="#4b5873" ${MONO} font-size="9">BATH</text><text x="-170" y="0" fill="#4b5873" ${MONO} font-size="9">LIVING ROOM</text>
+    <rect x="-200" y="-150" width="10" height="90" fill="${knockWin ? C.red : C.cyan}" opacity="${knockWin ? .5 + p * .5 : .7}" filter="url(#glow)"/>
+    <text x="-206" y="-160" fill="${knockWin ? C.red : C.cyan}" ${MONO} font-size="8" text-anchor="start">WINDOW</text>
+    <rect x="120" y="196" width="60" height="10" fill="${knockDoor ? C.red : '#56607a'}" opacity="${knockDoor ? .5 + p * .5 : 1}" filter="url(#glow)"/>
+    <text x="150" y="224" fill="${knockDoor ? C.red : '#56607a'}" ${MONO} font-size="8" text-anchor="middle">DOOR</text>
+    <circle cx="-60" cy="80" r="9" fill="${C.grn}" filter="url(#glow)"/><circle cx="-60" cy="80" r="${16 + p * 8}" fill="none" stroke="${C.grn}" opacity="${1 - p}"/>
+    <text x="-60" y="110" fill="${C.grn}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="11" text-anchor="middle">YOU</text></g>`;
+}
+function windowFog(t, hand, sh) {
+  return `<g transform="translate(${270 + sh} 330)">
+    <rect x="-170" y="-250" width="340" height="480" fill="#2c323c"/>
+    <svg x="-170" y="-250" width="340" height="480" viewBox="0 0 340 480">${fogBand(140 + Math.sin(t) * 10, t, 520)}<rect width="340" height="480" fill="#aab3bf" opacity=".18"/>
+      <g opacity="${hand}" transform="translate(170 250)"><path d="M-60 120 Q-70 40 -50 0 L-56 -70 Q-56 -84 -46 -84 Q-36 -84 -34 -70 L-28 -20 L-26 -96 Q-24 -110 -14 -110 Q-4 -108 -4 -96 L-2 -24 L6 -100 Q8 -112 18 -110 Q28 -108 26 -96 L20 -20 L34 -82 Q38 -94 48 -90 Q56 -86 52 -74 L40 -6 Q60 -30 72 -22 Q82 -14 70 4 Q40 60 30 120Z" fill="#0a0c10" opacity=".92"/></g>
+    </svg>
+    <rect x="-170" y="-250" width="340" height="480" fill="none" stroke="#e8eef8" stroke-width="14"/>
+    <line x1="0" y1="-250" x2="0" y2="230" stroke="#e8eef8" stroke-width="10"/><line x1="-170" y1="-40" x2="170" y2="-40" stroke="#e8eef8" stroke-width="10"/>
+    <rect x="-190" y="230" width="380" height="18" fill="#9aa3b2"/></g>`;
+}
+function cam(content, z = 1, cx = 270, cy = 480) {
+  z = Math.max(1, z); cx = clamp(cx, 270 / z, 540 - 270 / z); cy = clamp(cy, 480 / z, 960 - 480 / z);
+  return `<g transform="translate(270 480) scale(${z}) translate(${-cx} ${-cy})">${content}</g>`;
+}
+function knockShake(t, ks) { let sh = 0; for (const kk of ks) { const d = t - kk; if (d > 0 && d < .22) sh = Math.sin(d * 120) * 8 * (1 - d / .22); } return sh; }
+
+/* ---------- сцены ---------- */
+const T = {};
+function initTimes() {
+  T.you1 = WE('you', 1); T.it = WE('it', 1); T.first = WE('first', 1); T.second = WE('second', 1); T.third = WE('third', 1); T.fourth = WE('fourth', 2);
+  T.at2 = WE('at', 2); T.first2 = WE('first', 2); T.second2 = WE('second', 2); T.at3 = WE('at', 3); T.knocks = WE('knocks', 1);
+  T.you3 = WE('you', 3); T.then2 = WE('then', 2); T.starts = WE('starts', 1); T.window = WE('window', 1); T.youre = WE('youre', 1);
+  T.stay = WE('stay', 1); T.seal = WE('seal', 1); T.donot = WE('do', 1); T.fog2 = WE('fog', 2); T.stops = WE('stops', 3);
+  T.KD = [T.knocks + .25, T.knocks + .5, T.knocks + .75];
+  T.KW = [T.starts + .15, T.starts + .4, T.starts + .65, T.window + .9, T.window + 1.15];
+}
+const SCENES = () => [
+  [0, T.you1, '02:47', (t, k) => cam(skyline('#ff5a5a', 3, .6) + `<rect y="560" width="540" height="400" fill="#3a0a0d" opacity=".25"/>` +
+    phoneAlert(t, [fade(t, T.stay), fade(t, T.seal), fade(t, T.donot)]), lerp(1, 1.06, k))],
+  [T.you1, T.it, '02:48', (t, k) => cam(building(t, lerp(-.3, .25, k)) +
+    label(300, 112, '4TH FLOOR', 'APT 41 · BUILDING 7 · YOU', C.cyan, fade(t, T.you1 + .3)) +
+    `<path d="M${B.x + 104} ${floorY(4) + 26} L${B.x + 104} 148" stroke="${C.cyan}" stroke-dasharray="3 3" opacity="${fade(t, T.you1 + .3)}"/>` +
+    label(30, 640, 'FOG: STREET LEVEL', 'VISIBILITY 2 M', C.gray, fade(t, T.fog2)), lerp(1, 1.05, k))],
+  [T.it, T.first, '02:51', (t, k) => {
+    const left = Math.max(0, 120 - Math.round(k * 9));
+    return cam(building(t, lerp(.25, .9, ease(k))) +
+      label(30, 112, '+1 FLOOR / HOUR', 'FOG RISE RATE', C.red, fade(t, T.it + .3)) +
+      label(300, 112, `TIME LEFT ≈ ${Math.floor(left / 60)}H ${String(left % 60).padStart(2, '0')}M`, 'UNTIL 4TH FLOOR', C.yel, fade(t, T.it + 1.5), 220), lerp(1.05, 1.15, k), 270, 420);
+  }],
+  [T.first, T.at2, '03:02', (t, k) => {
+    const items = ['TAPE THE VENTS', 'FILL THE BATHTUB · 180 L', 'CHARGE EVERYTHING', 'WET TOWEL UNDER DOOR'];
+    const marks = [T.second, T.third, T.fourth, T.at2 - .4];
+    const done = marks.map(m => t >= m - .2);
+    const active = done.indexOf(false);
+    let top;
+    if (t < T.second) top = ventIcon(ease((t - T.first - .6) / 2));
+    else if (t < T.third) top = tankIcon(ease((t - T.second - .3) / 3));
+    else if (t < T.fourth) top = batteryIcon(ease((t - T.third - .3) / 3.5));
+    else top = doorGap((t - T.fourth - .3) / 1.2);
+    return top + checklist(80, 460, items, done, active);
+  }],
+  [T.at2, T.at3, '03:30', (t, k) => {
+    const msgs = [
+      { who: 'FLOOR 1 · MARK', txt: 'it’s in the lobby. can’t see the door', c: C.gray, w: 300, op: 1, dim: t > T.first2 },
+      { who: 'FLOOR 2 · ANNA', txt: 'is anyone else hearing that?', c: C.gray, w: 260, op: 1, dim: t > T.second2 },
+      { who: 'FLOOR 6 · OLEG', txt: 'mark? anna? answer please', c: C.cyan, w: 250, op: fade(t, T.at2 + 1.2) },
+      { who: 'FLOOR 3 · KATE', txt: 'the stairwell light just went out', c: C.yel, w: 290, op: fade(t, T.second2 + .5) },
+    ];
+    return chat(t, msgs, { 1: t > T.first2 + .2 ? 1 : 0, 2: t > T.second2 + .2 ? 1 : 0 });
+  }],
+  [T.at3, T.you3, '04:10', (t, k) => {
+    const sh = knockShake(t, T.KD);
+    return cam(door(sh, .4 + Math.sin(t * 3) * .3) + label(150, 100, `KNOCK: 3`, '04:10 · FRONT DOOR', C.red, fade(t, T.KD[2])) , lerp(1, 1.12, k), 270, 360);
+  }],
+  [T.you3, T.then2, '04:11', (t, k) => plan(t, t < T.stops, false) + label(170, 590, 'STAY STILL', 'DO NOT ANSWER', C.grn, fade(t, T.you3 + .3))],
+  [T.then2, T.youre, '04:13', (t, k) => {
+    const sh = knockShake(t, T.KW);
+    if (t < T.window) return plan(t, false, t > T.starts) + label(150, 590, 'NEW SOURCE DETECTED', 'BEDROOM · WINDOW', C.red, fade(t, T.starts + .2));
+    return cam(windowFog(t, fade(t, T.window - .2, .8), sh), lerp(1, 1.12, (t - T.window) / 3), 270, 330);
+  }],
+  [T.youre, END, '04:13', (t, k) => cam(building(t, 3.15, { figure: fade(t, T.youre + 1, 1.2), deadFloors: [1, 2, 3] }) +
+    label(300, 112, '4TH FLOOR', '12 M ABOVE GROUND', C.red, 1), lerp(1, 2.2, ease((t - T.youre - .4) / 3.5)), B.x + 104 + 20, floorY(4) + 25)],
+];
+
+/* ---------- кадр ---------- */
+const $ = id => document.getElementById(id);
+let LIST = null, lastCap = null;
+function render(t) {
+  if (!LIST) { initTimes(); LIST = SCENES(); }
+  const isPart = t >= END;
+  $('part').style.display = isPart ? 'flex' : 'none';
+  if (isPart) {
+    const g = (t * 30 | 0) % 6 < 2 ? 6 : 2;
+    $('partTxt').style.textShadow = `${-g}px 0 #ff2a5a, ${g}px 0 #23e6ff`;
+    $('clock').textContent = ''; $('cap').innerHTML = ''; return;
+  }
+  const sc = LIST.find(s => t >= s[0] && t < s[1]) || LIST[LIST.length - 1];
+  $('world').innerHTML = sc[3](t, (t - sc[0]) / (sc[1] - sc[0]));
+  $('clock').textContent = 'DAY 1 — ' + sc[2];
+  $('turb').setAttribute('seed', Math.floor(t * 24) % 9);
+  const ch = CHUNKS.find(c => t >= c.from && t < c.to);
+  if (ch !== lastCap) {
+    lastCap = ch;
+    $('cap').innerHTML = ch ? ch.map(w => `<span class="${capClass(w[0])}">${w[0].replace(/"/g, '')}</span>`).join(' ') : '';
+  }
+  let fl = 0; for (const kk of [...T.KD, ...T.KW]) { const d = t - kk; if (d > 0 && d < .12) fl = .12 * (1 - d / .12); }
+  $('flash').setAttribute('opacity', fl);
+}
+window.render = render; window.TOTAL = TOTAL;
+const qt = new URLSearchParams(location.search).get('t');
+if (qt !== null) render(+qt);
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render((performance.now() - t0) / 1000 % TOTAL); requestAnimationFrame(loop); })(); }
+</script>
+</body>
+</html>
