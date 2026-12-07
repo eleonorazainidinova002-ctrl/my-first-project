@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Пустыня. Плюс 50 — Часть 2</title>
+<style>
+  html,body{margin:0;background:#000}
+  #stage{position:relative;width:540px;height:960px;overflow:hidden;background:#000;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif}
+  #stage svg{position:absolute;inset:0}
+  #cap{position:absolute;left:20px;right:20px;top:640px;text-align:center;font-weight:900;font-size:36px;line-height:1.1;color:#fff;text-transform:uppercase;letter-spacing:.5px;
+       -webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 3px 10px #000a}
+  #cap .r{color:#ff3b3b}
+  #tag{position:absolute;left:0;right:0;top:64px;text-align:center;display:none}
+  #tag span{display:inline-block;background:#121018e6;border:1.5px solid #ffffff26;border-radius:14px;padding:8px 16px;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:17px;box-shadow:0 6px 20px #0008}
+  #tag i{font-style:normal;color:#ff5050}
+  #end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;font-weight:900;text-transform:uppercase;text-align:center}
+  #end .a{font-size:64px;color:#fff}
+  #end .b{font-size:17px;margin-top:14px;color:#ff4b4b;letter-spacing:2px;font-family:Arial,Helvetica,sans-serif}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" width="540" height="960" viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+      <radialGradient id="lamp"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      <radialGradient id="neon"><stop offset="0" stop-color="#ff5fa2" stop-opacity=".5"/><stop offset="1" stop-color="#ff5fa2" stop-opacity="0"/></radialGradient>
+      <radialGradient id="phoneGlow" cx=".5" cy=".4"><stop offset="0" stop-color="#9fc3ff" stop-opacity=".45"/><stop offset="1" stop-color="#9fc3ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1029"/><stop offset="1" stop-color="#2b3566"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3b55"/><stop offset="1" stop-color="#16213a"/></linearGradient>
+      <filter id="heat" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="hturb" type="turbulence" baseFrequency="0.004 0.045" numOctaves="1" seed="1"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+      <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <filter id="grain"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+    <g id="world"></g>
+    <rect width="540" height="960" filter="url(#grain)" opacity=".07"/>
+    <rect width="540" height="960" fill="url(#vig)"/>
+    <rect id="flash" width="540" height="960" fill="#fff" opacity="0"/>
+  </svg>
+  <div id="tag"><span id="tagTxt"></span></div>
+  <div id="rules" style="position:absolute;left:24px;right:24px;top:110px;background:#0f1424e6;border:1.5px solid #ffffff26;border-radius:14px;padding:10px 16px 12px;color:#e6ebf5;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:16px;display:none">
+    <div style="text-align:center;color:#ffb84d;font-size:11px;letter-spacing:1.5px;margin-bottom:6px">ПРАВИЛА ПУСТЫНИ</div>
+    <div class="i" id="r1">1. НЕ УХОДИ ОТ МАШИНЫ</div><div class="i" id="r2">2. ДНЁМ НЕ ДВИГАЙСЯ</div><div class="i" id="r3">3. БЕРЕГИ ПОТ, А НЕ ВОДУ</div><div class="i" id="r4">4. ЗАКРОЙ КОЖУ</div><div class="i" id="r5">5. В БУРЮ — ВНУТРЬ МАШИНЫ</div><div class="i" id="r6">6. НОС И РОТ — ПОД ТКАНЬ</div></div>
+  <div id="cap"></div>
+  <div id="end"><div class="a" id="endA">ЧАСТЬ 3</div><div class="b">«ПУСТЫНЯ. ПЛЮС 50»</div></div>
+</div>
+<script>
+const WORDS = [["Стена",0.08,0.4],["песка",0.48,0.88],["накрывает",0.96,1.44],["машину.",1.48,2.08],["Пятое",3.36,3.68],["правило:",3.76,4.56],["в",4.6,4.64],["бурю",4.72,5.04],["—",5.28,5.333],["внутрь",5.387,5.72],["машины.",5.76,6.4],["Закрой",6.56,6.88],["все",6.96,7.12],["окна.",7.2,7.6],["Ты",7.92,8.0],["прыгаешь",8.04,8.4],["в",8.44,8.48],["салон",8.56,8.88],["и",8.96,9.04],["захлопываешь",9.08,9.76],["дверь.",9.8,10.16],["Удар!",10.48,10.96],["Машину",11.2,11.6],["качает.",11.68,12.24],["Песок",12.56,12.96],["хлещет",13.0,13.44],["по",13.48,13.52],["стёклам,",13.6,14.04],["как",14.08,14.16],["град.",14.24,14.72],["Шестое",15.92,16.32],["правило:",16.4,17.12],["закрой",17.2,17.52],["нос",17.6,17.84],["и",17.92,17.96],["рот",18.0,18.24],["влажной",18.4,18.64],["тканью.",18.72,19.36],["Пыль",19.52,19.68],["забивает",19.72,20.16],["лёгкие",20.24,20.56],["быстрее,",20.64,21.12],["чем",21.2,21.28],["кажется.",21.36,21.92],["Ты",22.16,22.28],["льёшь",22.32,22.6],["воду",22.64,22.88],["на",22.92,22.96],["платок.",23.04,23.68],["Глоток",23.84,24.24],["воды",24.36,24.56],["—",24.88,24.92],["ради",24.96,25.2],["глотка",25.24,25.6],["воздуха.",25.64,26.36],["Темно.",26.56,27.24],["Как",27.44,27.6],["ночью.",27.68,28.16],["Ты",28.48,28.56],["считаешь",28.6,29.04],["минуты.",29.16,29.6],["Десять.",30.0,30.8],["Двадцать.",30.84,31.76],["Сорок.",31.8,32.24],["И",34.373,34.38],["вдруг",34.46,34.86],["—",35.26,35.313],["тишина.",35.367,36.1],["Ты",37.38,37.46],["открываешь",37.54,38.02],["дверь.",38.06,38.42],["Машина",38.74,39.14],["засыпана",39.18,39.7],["песком",39.753,40.1],["по",40.18,40.26],["самые",40.34,40.74],["окна.",40.82,41.22],["Вторая",41.46,41.78],["бутылка",41.86,42.26],["пропала.",42.34,42.98],["Воды",43.14,43.38],["осталось",43.46,43.86],["на",43.94,44.02],["полдня.",44.1,44.86],["Ночью",46.404,46.66],["температура",46.74,47.38],["падает",47.46,47.7],["до",47.78,47.86],["плюс",47.9,48.1],["восьми.",48.18,48.74],["Ты",48.9,49.06],["дрожишь",49.1,49.46],["под",49.54,49.62],["накидкой.",49.7,50.42],["И",50.66,50.7],["тут",50.74,50.98],["видишь:",51.1,51.7],["на",51.74,51.78],["горизонте",51.86,52.5],["—",52.66,52.713],["огонёк.",52.767,53.46],["Там",53.62,53.78],["кто-то",53.86,54.18],["есть.",54.26,54.66],["До",56.244,56.3],["него",56.34,56.58],["километров",56.66,57.14],["десять.",57.22,57.86],["А",58.74,58.82],["первое",58.94,59.22],["правило",59.34,59.62],["—",59.78,59.807],["не",59.833,59.86],["уходи",59.94,60.26],["от",60.34,60.42],["машины.",60.5,61.22]];
+const RED = ['стена','накрывает','бурю','внутрь','окна','удар','качает','град','нос','рот','влажной','пыль','лёгкие','платок','воздуха','темно','сорок','тишина','засыпана','окна','пропала','полдня','восьми','огонёк','кто','десять','первое','уходи','машины'];
+const LAST = WORDS[WORDS.length - 1][2];
+const END = LAST + 3.6, TOTAL = END + 2.6;
+const lw = w => w.toLowerCase().replace(/[^а-яё]/g, '');
+function WE(word, n = 1) { let c = 0; for (const w of WORDS) if (lw(w[0]) === word && ++c === n) return w[1]; throw new Error('no ' + word); }
+const CHUNKS = [];
+{ let c = [];
+  const flush = () => { if (c.length) CHUNKS.push(c); c = []; };
+  WORDS.forEach(w => { if (w[0] === '—') return; c.push(w); if (/[.,:…»!?]$/.test(w[0]) || c.length >= 3) flush(); }); flush();
+  CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; c.from = c[0][1] - .05; const last = c[c.length - 1][2]; c.to = n ? Math.min(n[0][1] - .05, last + .6) : last + .9; });
+}
+const isRed = w => RED.some(r => lw(w).startsWith(r));
+
+/* ---------- утилиты ---------- */
+const O = '#15111a', SW = 3.5;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
+const lerp = (a, b, k) => a + (b - a) * clamp(k);
+const fade = (t, at, d = .35) => ease((t - at) / d);
+function rand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const st = `stroke="${O}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"`;
+const JACKET = '#cf2f36', JD = '#9e1f27', SKIN = '#f2c6a2', HAIR = '#3a2420', HOOD = '#7d828c', HOODD = '#5d626c';
+function cam(content, z, cx, cy) {
+  z = Math.max(1, z); cx = clamp(cx, 270 / z, 540 - 270 / z); cy = clamp(cy, 480 / z, 960 - 480 / z);
+  return `<g transform="translate(270 480) scale(${z}) translate(${-cx} ${-cy})">${content}</g>`;
+}
+function eye(x, y, r, px = 0, py = 0, pr = .3) {
+  return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.12}" fill="#fbf6ea" ${st}/><circle cx="${x + px}" cy="${y + py}" r="${r * pr}" fill="${O}"/><circle cx="${x + px + r * .12}" cy="${y + py - r * .14}" r="${r * .1}" fill="#fff"/>`;
+}
+
+/* ---------- объекты: ПУСТЫНЯ ---------- */
+const SHIRT = '#d9b77a', SHIRTD = '#b8945a', SKIND = '#e8b48a', CAPE = '#5b7fa8';
+function hexMix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); k = clamp(k); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+function dust(t, n = 40, seed = 3, sp = 1, col = '#f4dcae') {
+  const r = rand(seed); let s = '';
+  for (let i = 0; i < n; i++) { const x0 = r() * 600, y0 = r() * 960, v = (30 + r() * 60) * sp, sz = 1 + r() * 2.5;
+    s += `<circle cx="${(x0 + t * v) % 600 - 30}" cy="${y0 + Math.sin(t + i) * 10}" r="${sz}" fill="${col}" opacity=".6"/>`; }
+  return s;
+}
+function sun(x, y, r, t, glow = 1) {
+  let s = `<circle cx="${x}" cy="${y}" r="${r * 3}" fill="#fff2b0" opacity="${.25 * glow}" filter="url(#blur)"/>`;
+  s += `<g transform="translate(${x} ${y}) rotate(${t * 12})">${[...Array(12)].map((_, i) => `<path d="M0 ${-r * 1.25} L${r * .12} ${-r * 1.7} L${-r * .12} ${-r * 1.7}Z" fill="#ffe27a" opacity=".8" transform="rotate(${i * 30})"/>`).join('')}</g>`;
+  return s + `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff4c2" ${st}/>`;
+}
+function desertBG(t, opt = {}) { // opt.dusk 0..1, opt.storm 0..1
+  const dk = opt.dusk || 0, sm = opt.storm || 0;
+  const top = hexMix(hexMix('#f3c46a', '#3b2a5e', dk), '#8a5a32', sm * .6), bot = hexMix(hexMix('#fff1c9', '#f07b4a', dk), '#c9935a', sm * .6);
+  let s = `<defs><linearGradient id="dsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><rect width="540" height="960" fill="url(#dsk)"/>`;
+  if (opt.sun !== false) s += sun(opt.sx ?? 400, opt.sy ?? lerp(200, 520, dk), opt.sr ?? 54, t, 1 - sm);
+  const px = opt.px || 0;
+  s += `<g filter="url(#heat)">`;
+  s += `<path d="M${-40 - px * .2} 540 Q60 470 180 520 Q300 460 420 515 Q500 480 ${600 - px * .2} 520 L600 960 L-40 960Z" fill="${hexMix('#e9b26a', '#7a4a52', dk)}"/>`;
+  s += `<path d="M${-40 - px * .5} 620 Q110 560 250 610 Q390 570 ${600 - px * .5} 600 L600 960 L-40 960Z" fill="${hexMix('#f0c27c', '#9a5a5a', dk)}" ${st}/>`;
+  s += `<path d="M-40 720 Q160 660 300 710 Q440 680 600 700 L600 960 L-40 960Z" fill="${hexMix('#f7d593', '#b06a5e', dk)}" ${st}/>`;
+  s += `<path d="M40 760 q40 -10 80 0 M300 780 q50 -12 100 0 M180 860 q60 -14 120 0" stroke="${hexMix('#d9a85e', '#8a4a48', dk)}" stroke-width="4" fill="none"/>`;
+  s += `</g>`;
+  return s;
+}
+function jeep(x, y, s, t, o = {}) {
+  const fl = o.flag ?? 1, wv = Math.sin(t * 9) * 14 * fl;
+  let steam = ''; if (o.steam) for (let i = 0; i < 6; i++) { const p = (t * .5 + i / 6) % 1; steam += `<circle cx="${150 + Math.sin(p * 6 + i) * 14}" cy="${-70 - p * 160}" r="${12 + p * 30}" fill="#fff" opacity="${(1 - p) * .55 * o.steam}"/>`; }
+  return `<g transform="translate(${x} ${y}) scale(${s * (o.dir || 1)} ${s})">
+    <ellipse cx="0" cy="62" rx="230" ry="18" fill="#000" opacity=".18"/>
+    <path d="M-200 30 L-200 -40 Q-196 -60 -170 -62 L-110 -64 L-70 -130 Q-60 -140 -40 -140 L90 -140 Q110 -140 120 -120 L150 -66 L200 -56 Q220 -50 220 -20 L220 30Z" fill="#f2efe6" ${st}/>
+    <path d="M-60 -124 L-28 -124 L-28 -72 L-90 -72Z M-14 -124 L60 -124 L60 -72 L-14 -72Z M74 -124 L104 -124 L132 -72 L74 -72Z" fill="#8fc0e0" ${st}/>
+    <rect x="-200" y="-30" width="420" height="14" fill="#e8742b"/><rect x="-60" y="-160" width="160" height="16" rx="4" fill="#5a4a3a" ${st}/>
+    <rect x="-40" y="-186" width="40" height="28" rx="4" fill="#c0392b" ${st}/><rect x="10" y="-186" width="40" height="28" rx="4" fill="#3d7a4a" ${st}/>
+    <path d="M150 -66 L150 -150" stroke="${O}" stroke-width="3"/><path d="M150 -150 Q${170 + wv * .3} ${-150 + wv * .2} ${180 + wv * .2} ${-140 + wv}" stroke="#d63a2f" stroke-width="7" fill="none" stroke-linecap="round"/>
+    ${[-130, 140].map(wx => `<circle cx="${wx}" cy="34" r="44" fill="#2a2a2e" ${st}/><circle cx="${wx}" cy="34" r="20" fill="#9aa0ab" ${st}/>`).join('')}
+    <rect x="200" y="-14" width="22" height="16" fill="#ffe27a" ${st}/>${steam}</g>`;
+}
+function heroD(o = {}) { // голова в (0,0)
+  const px = o.px || 0, py = o.py || 0, r = o.wide ? 18 : 14, t = o.t || 0;
+  const mouth = o.mouth === 'o' ? `<ellipse cx="0" cy="44" rx="7" ry="9" fill="#5a1f1f" ${st}/>` : o.mouth === 'grit' ? `<rect x="-14" y="38" width="28" height="12" rx="4" fill="#fff" ${st}/><line x1="-14" y1="44" x2="14" y2="44" stroke="${O}" stroke-width="2"/>` : o.mouth === 'smile' ? `<path d="M-12 40 Q0 50 12 40" fill="none" ${st}/>` : o.mouth === 'sip' ? `<circle cx="0" cy="44" r="5" fill="#5a1f1f" ${st}/>` : `<path d="M-9 44 L9 44" fill="none" ${st}/>`;
+  let sweat = ''; if (o.sweat) for (let i = 0; i < 3; i++) { const p = (t * .6 + i / 3) % 1, sx = [-48, 50, -30][i]; sweat += `<path d="M${sx} ${-6 + p * 50} q-6 10 0 14 q6 -4 0 -14Z" fill="#8fd0ff" ${st} stroke-width="2" opacity="${1 - p * .6}"/>`; }
+  const cape = o.cape ? `<path d="M-84 -30 Q-90 -100 0 -104 Q90 -100 84 -30 L150 250 L-150 250Z" fill="${CAPE}" ${st}/><path d="M-60 -60 l20 300 M60 -60 l-20 300" stroke="#4a6a90" stroke-width="3" opacity=".6"/>` : '';
+  return `<g>${cape}
+    ${o.body !== false ? `<path d="M-130 250 Q-120 110 -46 92 L46 92 Q120 110 130 250Z" fill="${SHIRT}" ${st}/><path d="M-40 92 L0 140 L40 92" fill="${SHIRTD}" ${st}/>
+      <rect x="-90" y="150" width="40" height="34" rx="4" fill="${SHIRTD}" ${st}/><rect x="50" y="150" width="40" height="34" rx="4" fill="${SHIRTD}" ${st}/>
+      <path d="M-50 92 Q0 120 50 92 L46 80 Q0 104 -46 80Z" fill="#d63a2f" ${st}/>` : ''}
+    <ellipse cx="0" cy="8" rx="60" ry="64" fill="${o.burn ? '#f0a080' : SKIND}" ${st}/>
+    ${o.cape ? '' : `<ellipse cx="0" cy="-34" rx="104" ry="24" fill="#e9d8b0" ${st}/><path d="M-58 -38 Q-60 -96 0 -98 Q60 -96 58 -38Z" fill="#e9d8b0" ${st}/><path d="M-58 -50 Q0 -40 58 -50 L58 -38 Q0 -28 -58 -38Z" fill="#8a5a32"/>
+      <g transform="translate(0 -72)"><rect x="-44" y="-10" width="38" height="22" rx="8" fill="#2a2a2e" ${st} stroke-width="2.5"/><rect x="6" y="-10" width="38" height="22" rx="8" fill="#2a2a2e" ${st} stroke-width="2.5"/><path d="M-6 0 L6 0" ${st} stroke-width="2.5"/></g>`}
+    ${eye(-23, 20, r, px, py)}${eye(23, 20, r, px, py)}
+    <path d="${o.scared ? 'M-40 -2 L-12 -8 M12 -8 L40 -2' : 'M-40 0 L-12 -4 M12 -4 L40 0'}" fill="none" ${st}/>
+    <path d="M-2 30 Q-6 38 2 40" fill="none" stroke="${O}" stroke-width="2.5"/>${mouth}
+    <ellipse cx="-38" cy="40" rx="11" ry="7" fill="#e86a6a" opacity="${o.burn ? .9 : .45}"/><ellipse cx="38" cy="40" rx="11" ry="7" fill="#e86a6a" opacity="${o.burn ? .9 : .45}"/>${sweat}</g>`;
+}
+function heroDBody(t, o = {}) { // ноги в (0,0)
+  const up = o.up || 0, arm = side => `<g transform="translate(${side * 56} -280) rotate(${side * lerp(20, 130, up)})"><rect x="-17" y="0" width="34" height="140" rx="16" fill="${SHIRT}" ${st}/><ellipse cx="0" cy="146" rx="20" ry="18" fill="${SKIND}" ${st}/></g>`;
+  return `<g><rect x="-50" y="-160" width="42" height="160" rx="16" fill="#6b5a44" ${st}/><rect x="8" y="-160" width="42" height="160" rx="16" fill="#6b5a44" ${st}/>
+    <ellipse cx="-30" cy="0" rx="32" ry="14" fill="#5a3f28" ${st}/><ellipse cx="30" cy="0" rx="32" ry="14" fill="#5a3f28" ${st}/>${arm(-1)}${arm(1)}
+    <path d="M-70 -150 Q-80 -280 -50 -310 L50 -310 Q80 -280 70 -150Z" fill="${SHIRT}" ${st}/>
+    <g transform="translate(0 -370) scale(.62)">${heroD(Object.assign({ t, body: false }, o.face || {}))}</g></g>`;
+}
+function thermoD(t, temp, burst) {
+  const k = clamp(temp / 60), sh = burst ? Math.sin(t * 70) * 3 : 0;
+  let s = `<g transform="translate(${270 + sh} 470)"><rect x="-40" y="-330" width="80" height="420" rx="40" fill="#fffaf0" ${st}/><circle cx="0" cy="120" r="70" fill="#e0392b" ${st}/>
+    <rect x="-18" y="${90 - 400 * k}" width="36" height="${400 * k}" fill="#e0392b"/>
+    ${[0, 10, 20, 30, 40, 50].map(v => `<line x1="40" y1="${90 - 400 * v / 60}" x2="66" y2="${90 - 400 * v / 60}" ${st}/><text x="74" y="${98 - 400 * v / 60}" fill="${O}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="24">${v}</text>`).join('')}`;
+  if (burst) s += `<g transform="translate(0 ${90 - 400 * k})">${[...Array(8)].map((_, i) => `<path d="M0 0 L${Math.cos(i * .785) * 70} ${Math.sin(i * .785) * 70}" stroke="#ffe27a" stroke-width="7" stroke-linecap="round"/>`).join('')}</g>`;
+  return s + `</g>`;
+}
+function phoneNoNet(t) {
+  const b = Math.sin(t * 6) > 0;
+  return `<g transform="translate(270 470)"><rect x="-120" y="-220" width="240" height="440" rx="34" fill="#1d1d24" ${st}/><rect x="-104" y="-190" width="208" height="370" rx="12" fill="#2b3550"/>
+    <text x="0" y="-130" text-anchor="middle" fill="#fff" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="46">14:07</text>
+    ${[0, 1, 2, 3].map(i => `<rect x="${-30 + i * 16}" y="${-40 - i * 12}" width="11" height="${12 + i * 12}" fill="#59607a"/>`).join('')}
+    <path d="M-40 -80 L40 0 M40 -80 L-40 0" stroke="#ff4b4b" stroke-width="10" opacity="${b ? 1 : .5}" stroke-linecap="round"/>
+    <text x="0" y="60" text-anchor="middle" fill="#ff6b6b" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="30">НЕТ СЕТИ</text></g>
+    <ellipse cx="160" cy="600" rx="60" ry="50" fill="${SKIND}" ${st}/><ellipse cx="380" cy="600" rx="60" ry="50" fill="${SKIND}" ${st}/>`;
+}
+function bottle(x, y, s, level, o = {}) {
+  return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${o.rot || 0})"><path d="M-40 -100 L-40 90 Q-40 110 -20 110 L20 110 Q40 110 40 90 L40 -100 Q40 -130 14 -140 L14 -170 L-14 -170 L-14 -140 Q-40 -130 -40 -100Z" fill="#e6f5ff" opacity=".85" ${st}/>
+    <path d="M-36 ${110 - 210 * level} L36 ${110 - 210 * level} L36 90 Q36 106 20 106 L-20 106 Q-36 106 -36 90Z" fill="#4fb3f0" opacity=".8"/>
+    <rect x="-18" y="-196" width="36" height="28" rx="4" fill="#2f7fd0" ${st}/><rect x="-40" y="-40" width="80" height="50" fill="#fff" opacity=".7"/><path d="M-26 -16 L26 -16" stroke="#2f7fd0" stroke-width="5"/></g>`;
+}
+function aerialD(t, k) {
+  let s = `<rect width="540" height="960" fill="#f0c27c"/>`; const r = rand(41);
+  for (let i = 0; i < 30; i++) s += `<path d="M${r() * 540} ${r() * 960} q60 -30 120 0" stroke="#d9a85e" stroke-width="6" fill="none"/>`;
+  s += `<g transform="translate(220 420) rotate(-25)"><rect x="-60" y="-30" width="120" height="60" rx="10" fill="#f2efe6" ${st}/><rect x="-20" y="-24" width="50" height="48" rx="4" fill="#8fc0e0" ${st}/><rect x="-60" y="-6" width="120" height="8" fill="#e8742b"/></g>`;
+  s += `<path d="M220 420 Q160 600 120 980" stroke="#d9a85e" stroke-width="16" fill="none" opacity=".6"/>`;
+  s += `<circle cx="380" cy="760" r="4" fill="${SHIRT}" ${st} stroke-width="1.5"/>`;
+  const p = .5 + .5 * Math.sin(t * 5);
+  s += `<circle cx="220" cy="420" r="${100 + p * 10}" fill="none" stroke="#38c172" stroke-width="6" stroke-dasharray="14 10"/><circle cx="380" cy="760" r="${30 + p * 6}" fill="none" stroke="#e04848" stroke-width="5" stroke-dasharray="8 8" opacity="${ease(k * 2)}"/>`;
+  return s;
+}
+function underCar(t, k) {
+  let s = desertBG(t, { sy: 120 }) ;
+  s += `<rect x="0" y="560" width="540" height="400" fill="#f7d593"/>`;
+  s += `<path d="M-20 560 L560 560 L560 650 L-20 650Z" fill="#000" opacity=".28"/>`;
+  s += `<g transform="translate(270 560)"><rect x="-300" y="-160" width="600" height="120" fill="#f2efe6" ${st}/><rect x="-300" y="-110" width="600" height="14" fill="#e8742b"/>
+    <rect x="-300" y="-44" width="600" height="30" fill="#4a4a52" ${st}/><path d="M-200 -14 L-200 0 M0 -14 L0 4 M200 -14 L200 0" stroke="${O}" stroke-width="10"/>
+    ${[-230, 230].map(wx => `<circle cx="${wx}" cy="10" r="60" fill="#2a2a2e" ${st}/><circle cx="${wx}" cy="10" r="26" fill="#9aa0ab" ${st}/>`).join('')}</g>`;
+  s += `<rect x="0" y="560" width="540" height="110" fill="#1a1020" opacity=".35"/>`;
+  s += `<g transform="translate(370 628) rotate(-90) scale(.5)">${heroD({ t, body: false, sweat: 0, mouth: 'smile' })}</g>`;
+  s += `<path d="M330 640 L60 650" stroke="${SHIRT}" stroke-width="44" stroke-linecap="round"/><path d="M60 650 L-20 655" stroke="#6b5a44" stroke-width="40" stroke-linecap="round"/><path d="M210 640 L-20 650" ${st} fill="none" stroke-width="0"/>`;
+  return s;
+}
+function sipScene(t, k, sipK) {
+  let s = desertBG(t, { sx: 460, sy: 160 }) + dust(t, 30);
+  s += `<g transform="translate(270 560) scale(2.2)">${heroD({ t, sweat: 1, mouth: sipK > 0 ? 'sip' : 'grit', wide: false, px: 3, py: -3 })}</g>`;
+  s += bottle(lerp(470, 330, ease(sipK)), lerp(860, 720, ease(sipK)), 1.1, .55, { rot: lerp(0, -70, ease(sipK)) });
+  return s;
+}
+function flaskScene(t, k) {
+  let s = desertBG(t, { dusk: .25, sx: 120 }) + `<rect width="540" height="960" fill="#3a1a1a" opacity=".25"/>` + dust(t, 25, 6, .6);
+  s += `<g transform="translate(270 760) rotate(-70)"><path d="M-70 -80 Q-80 60 0 70 Q80 60 70 -80 Q70 -120 30 -126 L30 -160 L-30 -160 L-30 -126 Q-70 -120 -70 -80Z" fill="#7a8a6a" ${st}/>
+    <rect x="-36" y="-184" width="72" height="30" rx="6" fill="#4a3a2a" ${st}/><path d="M-60 -20 Q0 0 60 -20" stroke="#5a6a4a" stroke-width="8" fill="none"/></g>`;
+  s += `<path d="M120 820 Q200 780 200 700" stroke="#7a5a3a" stroke-width="8" fill="none"/>`;
+  s += `<g transform="translate(410 800) rotate(18)"><ellipse rx="96" ry="22" fill="#e9d8b0" ${st}/><path d="M-54 -4 Q-56 -60 0 -62 Q56 -60 54 -4Z" fill="#e9d8b0" ${st}/></g>`;
+  const lv = ease(k * 2);
+  s += `<g opacity="${lv}"><rect x="140" y="560" width="160" height="56" rx="12" fill="#121018e6" stroke="#4fb3f0" stroke-width="3"/><text x="220" y="598" text-anchor="middle" fill="#4fb3f0" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="26">0,8 Л</text></g>`;
+  return s;
+}
+function capeScene(t, k, on) {
+  let s = desertBG(t, { sx: 440, sy: 150 }) + dust(t, 30);
+  s += `<g transform="translate(330 600) scale(.9)">${jeep(0, 0, 1, t, { flag: 1 })}</g>`;
+  s += `<g transform="translate(170 590) scale(1.3)">${heroD({ t, cape: on, sweat: on ? 0 : 1, mouth: on ? 'smile' : 'grit', burn: !on })}</g>`;
+  if (!on && k > .2) s += `<g transform="translate(${lerp(400, 230, ease((k - .2) * 3))} ${lerp(520, 560, ease((k - .2) * 3))})"><rect x="-60" y="-40" width="120" height="80" rx="10" fill="${CAPE}" ${st}/></g>`;
+  return s;
+}
+function sunsetScene(t, k) {
+  let s = desertBG(t, { dusk: lerp(.3, .85, k), sx: 300 }) ;
+  s += `<g transform="translate(270 700) scale(.6)">${jeep(0, 0, 1, t, { flag: 1 })}</g>`;
+  s += `<g transform="translate(150 780) scale(.32)">${heroDBody(t, { face: { cape: 1, mouth: 'smile' } })}</g>`;
+  return s;
+}
+function windStop(t, k, still) {
+  let s = desertBG(t, { sx: 120, sy: 160, dusk: .55 });
+  if (!still) s += dust(t, 40, 9, 2);
+  s += `<g transform="translate(250 690) scale(1.2)">${jeep(0, 0, 1, t, { flag: still ? 0 : 1 })}</g>`;
+  s += `<g transform="translate(440 400) scale(1.5)">${heroD({ t, cape: 1, wide: still, scared: still, px: still ? -6 : 0, mouth: still ? 'o' : 'flat' })}</g>`;
+  return s;
+}
+function stormWall(t, h, near, opt = {}) { // h 0..1 высота, near 0..1 приближение
+  const base = lerp(560, 1100, near), top = base - lerp(30, 520, h) - near * 500;
+  let s = `<defs><linearGradient id="stw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a4a"/><stop offset="1" stop-color="#7a4a2a"/></linearGradient></defs>`;
+  let d = `M-40 ${base} L-40 ${top + 40}`;
+  for (let i = 0; i <= 12; i++) { const x = -40 + i * 52, y = top + Math.sin(i * 1.7 + t * 1.3) * 26 + Math.cos(i * .9 - t) * 18; d += ` Q${x - 26} ${y - 40} ${x} ${y}`; }
+  d += ` L600 ${base}Z`;
+  s += `<path d="${d}" fill="url(#stw)" ${st}/>`;
+  for (let i = 0; i < 10; i++) { const x = (i * 70 + t * 30) % 640 - 50, y = top + 60 + (i % 3) * 90; s += `<path d="M${x} ${y} q40 -40 80 0 q-40 40 -80 0" stroke="#e0a060" stroke-width="6" fill="none" opacity=".7"/>`; }
+  return s;
+}
+function stormScene(t, k, phase) {
+  const h = phase === 0 ? ease(k) : 1, near = phase === 1 ? ease(k) : 0;
+  let s = desertBG(t, { dusk: .55, sx: 110, sy: 300, storm: near });
+  s += stormWall(t, h, near);
+  if (phase === 0 && k > .5) { const op = ease((k - .5) * 3), top = 560 - 520 * h; s += `<g opacity="${op}"><rect x="420" y="${top}" width="70" height="${560 - top}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>${[...Array(9)].map((_, i) => `<line x1="420" x2="490" y1="${560 - (i + 1) * (560 - top) / 9}" y2="${560 - (i + 1) * (560 - top) / 9}" stroke="#fff" stroke-width="2" opacity=".6"/>`).join('')}</g>`; }
+  s += `<g transform="translate(200 ${lerp(760, 800, near)}) scale(${lerp(.45, .5, near)})">${jeep(0, 0, 1, t, { flag: 0 })}</g>`;
+  s += `<g transform="translate(360 ${lerp(860, 880, near)}) scale(.36)">${heroDBody(t, { face: { cape: 1, wide: true, scared: true, mouth: 'o' } })}</g>`;
+  if (phase === 1) s += dust(t, 80, 12, 4, '#e0a060') + `<rect width="540" height="960" fill="#8a5a32" opacity="${near * .35}"/>`;
+  return s;
+}
+/* ---------- объекты части 2 ---------- */
+function heroM(o = {}) { // герой с маской-платком
+  let s = heroD(o);
+  if (o.mask) s += `<path d="M-62 14 Q0 24 62 14 L58 52 Q30 80 0 86 Q-30 80 -58 52Z" fill="#d63a2f" ${st}/><path d="M-40 40 Q0 50 40 40 M-30 60 Q0 68 30 60" stroke="#a82a22" stroke-width="3" fill="none"/>
+    ${o.wet ? `<path d="M-30 30 L-30 44 M10 34 L10 50 M36 28 L36 40" stroke="#2f7fd0" stroke-width="4" opacity=".5"/>` : ''}`;
+  return s;
+}
+function sandStreaks(t, n = 60, sp = 1, col = '#e0a060', seed = 14) {
+  const r = rand(seed); let s = '';
+  for (let i = 0; i < n; i++) { const y0 = r() * 1000, v = (500 + r() * 600) * sp, x = (r() * 700 + t * v) % 700 - 80, y = (y0 + t * v * .25) % 1000 - 20, L = 30 + r() * 60;
+    s += `<path d="M${x} ${y} l${L} ${L * .25}" stroke="${col}" stroke-width="${2 + r() * 3}" opacity=".7" stroke-linecap="round"/>`; }
+  return s;
+}
+function carInside(t, k, o = {}) {
+  const sh = o.shake ? Math.sin(t * 31) * 5 * o.shake : 0, dark = o.dark || 0;
+  let s = `<rect width="540" height="960" fill="${hexMix('#c98a4a', '#2a1a10', dark)}"/>`;
+  s += `<g transform="translate(${sh} ${sh * .4})">`;
+  s += `<path d="M-20 80 L560 80 L560 470 L-20 470Z" fill="${hexMix('#b97a3e', '#20140c', dark)}"/>${o.sand !== false ? sandStreaks(t, 70, 1.2, hexMix('#f0b878', '#4a3020', dark)) : ''}`;
+  s += `<path d="M-40 0 L580 0 L580 90 Q270 60 -40 90Z M-40 470 L580 470 L580 1000 L-40 1000Z" fill="${hexMix('#3a3a42', '#121216', dark)}" ${st}/>`;
+  s += `<path d="M-40 90 Q270 60 580 90 L580 120 Q270 92 -40 120Z" fill="#2a2a30"/><path d="M-40 470 Q270 440 580 470 L580 560 Q270 520 -40 560Z" fill="${hexMix('#4a4a52', '#18181c', dark)}" ${st}/>`;
+  s += `<g transform="translate(150 640) rotate(-8)"><circle r="120" fill="none" stroke="#1d1d22" stroke-width="26"/><circle r="120" fill="none" ${st}/><rect x="-110" y="-12" width="220" height="24" fill="#1d1d22"/></g>`;
+  if (o.cracks) s += `<path d="M380 160 l30 40 l-10 30 l40 20 M410 200 l50 -20" stroke="#fff" stroke-width="3" opacity=".7" fill="none"/>`;
+  s += `</g>`;
+  if (o.hero !== false) s += `<g transform="translate(${400 + sh} 760) scale(1.5)">${heroM({ t, cape: 1, mask: o.mask, wet: o.mask, wide: o.wide, scared: o.scared, mouth: o.mouth || 'grit', px: o.px || 0 })}</g>`;
+  return s;
+}
+function pourScene(t, k) {
+  let s = carInside(t, k, { hero: false, dark: .3 });
+  s += `<g transform="translate(270 560)"><path d="M-160 -60 L160 -60 L180 120 L-180 120Z" fill="#d63a2f" ${st}/><path d="M-120 0 Q0 20 120 0 M-140 60 Q0 80 140 60" stroke="#a82a22" stroke-width="4" fill="none"/>
+    <path d="M-160 -60 L160 -60 L180 120 L-180 120Z" fill="#2f7fd0" opacity="${.35 * ease(k * 1.5)}"/></g>`;
+  for (let i = 0; i < 8; i++) { const p = (t * 1.8 + i / 8) % 1; s += `<path d="M${270 + Math.sin(i) * 20} ${250 + p * 280} q-6 12 0 16 q6 -4 0 -16Z" fill="#4fb3f0" ${st} stroke-width="2"/>`; }
+  s += bottle(300, 160, 1, .45, { rot: 160 });
+  return s;
+}
+function watchFace(t, mins, dark) {
+  const a = mins / 60 * 360;
+  return carInside(t, 0, { hero: false, dark, shake: .5 }) + `<rect width="540" height="960" fill="#000" opacity="${dark * .3}"/>
+    <g transform="translate(270 430)"><rect x="-60" y="-260" width="120" height="520" rx="30" fill="#3a3a42" ${st}/><circle r="150" fill="#fffaf0" ${st}/><circle r="150" fill="none" stroke="#ffd23a" stroke-width="10" stroke-dasharray="${a / 360 * 942} 942" transform="rotate(-90)"/>
+    ${[...Array(12)].map((_, i) => `<line x1="0" y1="-130" x2="0" y2="-112" ${st} transform="rotate(${i * 30})"/>`).join('')}
+    <line x1="0" y1="0" x2="0" y2="-110" stroke="${O}" stroke-width="8" stroke-linecap="round" transform="rotate(${a})"/><line x1="0" y1="0" x2="0" y2="-70" stroke="${O}" stroke-width="10" stroke-linecap="round" transform="rotate(${a / 12 + 60})"/><circle r="10" fill="${O}"/></g>
+    <ellipse cx="270" cy="700" rx="70" ry="50" fill="${SKIND}" ${st}/>`;
+}
+function buried(t, k) {
+  let s = desertBG(t, { dusk: .45, sx: 420, sy: 300 }) + `<rect width="540" height="960" fill="#f4d4a0" opacity=".25"/>`;
+  s += jeep(270, 700, .9, t, { flag: 0 });
+  s += `<path d="M-40 690 Q60 600 160 640 Q270 690 380 630 Q470 590 600 660 L600 960 L-40 960Z" fill="#f2c785" ${st}/>`;
+  s += `<path d="M40 720 q40 -12 80 0 M300 760 q60 -14 120 0" stroke="#d9a85e" stroke-width="5" fill="none"/>`;
+  s += `<g transform="translate(440 880) scale(.42)">${heroDBody(t, { face: { cape: 1, wide: true, mouth: 'o' } })}</g>`;
+  return s;
+}
+function lostBottle(t, k) {
+  let s = desertBG(t, { dusk: .45, sx: 420, sy: 300 }) + `<rect width="540" height="960" fill="#f4d4a0" opacity=".2"/>`;
+  s += bottle(190, 700, 1.25, .5);
+  s += `<g transform="translate(360 700) scale(1.25)" opacity=".8"><path d="M-40 -100 L-40 90 Q-40 110 -20 110 L20 110 Q40 110 40 90 L40 -100 Q40 -130 14 -140 L14 -170 L-14 -170 L-14 -140 Q-40 -130 -40 -100Z" fill="none" stroke="#7a4a2a" stroke-width="4" stroke-dasharray="10 8"/>
+    <text x="0" y="10" text-anchor="middle" fill="#c0392b" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="70">?</text></g>`;
+  return s;
+}
+function nightDesert(t, o = {}) {
+  let s = desertBG(t, { dusk: 1, sun: false }) + `<rect width="540" height="960" fill="#0a0820" opacity=".45"/>`;
+  const r = rand(5); for (let i = 0; i < 70; i++) s += `<circle cx="${r() * 540}" cy="${r() * 480}" r="${r() * 1.6 + .4}" fill="#fff" opacity="${.5 + .5 * Math.sin(t * 2 + i)}"/>`;
+  s += `<circle cx="420" cy="170" r="40" fill="#f4f0dc" ${st}/><circle cx="436" cy="160" r="34" fill="#2b2050"/>`;
+  return s;
+}
+function shiverScene(t, k) {
+  let s = nightDesert(t) + `<g transform="translate(200 640) scale(.55)">${jeep(0, 0, 1, t, { flag: 0 })}</g><path d="M-40 650 Q120 600 260 650 Q400 600 600 660 L600 960 L-40 960Z" fill="#4a3a5e" ${st}/>`;
+  s += `<g transform="translate(${340 + Math.sin(t * 50) * 2.5} 700) scale(1.3)">${heroD({ t, cape: 1, cold: 1, mouth: 'grit', scared: 1 })}</g>`;
+  s += `<g transform="translate(-95 60) scale(.72)">${thermoD(t, 8, false)}</g>`;
+  return s;
+}
+function glowLight(t, x, y, k = 1) {
+  const f = .7 + .3 * Math.sin(t * 11) * Math.sin(t * 7.3);
+  return `<circle cx="${x}" cy="${y}" r="${40 * k}" fill="#ffb347" opacity="${.35 * f}" filter="url(#blur)"/><circle cx="${x}" cy="${y}" r="${5 * k * f}" fill="#ffe7a0"/>`;
+}
+function horizonLight(t, k, o = {}) {
+  let s = nightDesert(t) + `<path d="M-40 560 Q160 520 300 560 Q440 530 600 550 L600 960 L-40 960Z" fill="#3a2d52" ${st}/>`;
+  s += glowLight(t, 380, 545, 1);
+  if (o.dist) { const a = ease(k * 2); s += `<g opacity="${a}"><path d="M150 820 Q260 650 370 560" stroke="#ffd23a" stroke-width="4" stroke-dasharray="12 10" fill="none"/><text x="200" y="740" fill="#ffd23a" font-family="Arial Black,Arial,Helvetica,sans-serif" font-size="30" transform="rotate(-40 200 740)">~10 КМ</text></g>`; }
+  s += `<g transform="translate(110 880) scale(.5)">${jeep(0, 0, 1, t, { flag: 0 })}</g>`;
+  return s;
+}
+function lightFace(t, k) {
+  let s = nightDesert(t) + `<path d="M-40 560 Q160 520 300 560 Q440 530 600 550 L600 960 L-40 960Z" fill="#3a2d52" ${st}/>` + glowLight(t, 460, 545, .7);
+  s += `<g transform="translate(250 700) scale(2.1)">${heroD({ t, cape: 1, wide: true, px: 7, py: -2, mouth: 'flat' })}</g>`;
+  s += `<rect x="0" y="0" width="540" height="960" fill="#ffb347" opacity="${.05 + .03 * Math.sin(t * 11)}"/>`;
+  return s;
+}
+/* ---------- сцены ---------- */
+const T = {};
+function initTimes() {
+  T.pyat = WE('пятое'); T.ty1 = WE('ты', 1); T.udar = WE('удар'); T.pesok = WE('песок'); T.shest = WE('шестое'); T.pyl = WE('пыль'); T.ty2 = WE('ты', 2); T.temno = WE('темно');
+  T.ty3 = WE('ты', 3); T.des = WE('десять'); T.dvad = WE('двадцать'); T.sor = WE('сорок'); T.i1 = WE('и', 3); T.ty4 = WE('ты', 4); T.mash = WE('машина', 1); T.vtor = WE('вторая'); T.vody = WE('воды', 2);
+  T.noch = WE('ночью', 2); T.ty5 = WE('ты', 5); T.i3 = WE('и', 4); T.tam = WE('там'); T.do = WE('до', 2); T.a = WE('а'); T.perv = WE('первое');
+  T.FL = [0.03, T.udar, T.i1 + .3, T.i3 + .4, T.perv];
+}
+const RULES = t => t >= T.pyat && t < T.shest ? 5 : t >= T.shest && t < T.ty2 ? 6 : t >= T.perv - .05 && t < END ? 1 : 0;
+const SCENES = () => [
+  [0, T.pyat - .05, (t, k) => stormScene(t, lerp(.55, 1.2, k), 1) + `<rect width="540" height="960" fill="#7a4a2a" opacity="${ease(k) * .45}"/>` + sandStreaks(t, 50, 1), () => '⚠ <i>БУРЯ НАКРЫВАЕТ</i>'],
+  [T.pyat - .05, T.ty1 - .05, (t, k) => cam(buried(t, 0).replace(/<path d="M-40 690[^>]*>/, '') + `<rect width="540" height="960" fill="#9a6a3a" opacity=".55"/>` + sandStreaks(t, 80, 1.3), lerp(1, 1.15, k), 270, 640), null],
+  [T.ty1 - .05, T.pesok - .05, (t, k) => carInside(t, k, { shake: t > T.udar ? 1.4 : .3, wide: 1, scared: 1, mouth: 'o', px: -6 }), t => t > T.udar ? '💥 <i>УДАР</i>' : '🚪 В САЛОН'],
+  [T.pesok - .05, T.shest - .05, (t, k) => cam(carInside(t, k, { shake: .8, cracks: 1, hero: false }) + sandStreaks(t, 60, 1.6, '#f6c98a', 31), lerp(1.2, 1.35, k), 270, 280), () => 'ПЕСОК: <i>КАК ГРАД</i>'],
+  [T.shest - .05, T.ty2 - .05, (t, k) => carInside(t, k, { shake: .6, mask: t > T.pyl, mouth: 'grit' }), t => t > T.pyl ? '😷 <i>НОС И РОТ ЗАКРЫТЫ</i>' : null],
+  [T.ty2 - .05, T.temno - .05, (t, k) => pourScene(t, k), () => '💧 ВОДА → <i>ПЛАТОК</i>'],
+  [T.temno - .05, T.ty3 - .05, (t, k) => carInside(t, k, { shake: .5, mask: 1, dark: .85 }), () => '🌑 <i>ТЕМНО</i>'],
+  [T.ty3 - .05, T.i1 - .05, (t, k) => { const m = t < T.des ? 3 : t < T.dvad ? 10 : t < T.sor ? 20 : 40; return watchFace(t, lerp(m, m, 0), .7); },
+    t => `⏱ <i>${t < T.des ? '3' : t < T.dvad ? '10' : t < T.sor ? '20' : '40'} МИН</i>`],
+  [T.i1 - .05, T.ty4 - .05, (t, k) => carInside(t, k, { sand: false, mask: 1, dark: lerp(.6, .1, ease(k)), wide: 1, px: -8, mouth: 'flat' }), () => '🤫 <i>ТИШИНА</i>'],
+  [T.ty4 - .05, T.vtor - .05, (t, k) => cam(buried(t, k), lerp(1.15, 1, ease(k)), 270, 600), t => t > T.mash ? 'ПЕСОК: <i>ПО ОКНА</i>' : null],
+  [T.vtor - .05, T.noch - .05, (t, k) => lostBottle(t, k), t => t > T.vody ? 'ВОДА: <i>НА ПОЛДНЯ</i>' : 'БУТЫЛКА №2: <i>ПРОПАЛА</i>'],
+  [T.noch - .05, T.i3 - .05, (t, k) => shiverScene(t, k), () => '🌡 <i>+8°</i> НОЧЬЮ'],
+  [T.i3 - .05, T.do - .05, (t, k) => cam(horizonLight(t, k), lerp(1, 1.6, ease(k)), 380, 545), t => t > T.tam ? '🔥 ТАМ <i>КТО-ТО ЕСТЬ</i>' : null],
+  [T.do - .05, T.a - .05, (t, k) => horizonLight(t, k, { dist: 1 }), () => 'ДО ОГНЯ: <i>~10 КМ</i>'],
+  [T.a - .05, END, (t, k) => cam(lightFace(t, k), lerp(1, 1.12, k), 270, 560), t => t > T.perv ? '❓ <i>ИДТИ ИЛИ ОСТАТЬСЯ?</i>' : null],
+];
+const DARK = a => `<rect width="540" height="960" fill="#05060c" opacity="${a}"/>`;
+
+/* ---------- кадр ---------- */
+const $ = id => document.getElementById(id);
+let LIST = null, lastCap = null;
+function render(t) {
+  if (!LIST) { initTimes(); LIST = SCENES(); }
+  const end = t >= END;
+  $('end').style.display = end ? 'flex' : 'none';
+  $('turb').setAttribute('seed', Math.floor(t * 24) % 9); $('hturb').setAttribute('seed', Math.floor(t * 8) % 7);
+  if (end) { const g = (t * 30 | 0) % 6 < 2 ? 5 : 2; $('endA').style.textShadow = `${-g}px 0 #ff2a5a, ${g}px 0 #23e6ff`; $('tag').style.display = 'none'; $('cap').innerHTML = ''; return; }
+  const sc = LIST.find(s => t >= s[0] && t < s[1]) || LIST[LIST.length - 1];
+  $('world').innerHTML = sc[2](t, (t - sc[0]) / (sc[1] - sc[0]));
+  const tg = sc[3] ? sc[3](t) : null;
+  $('tag').style.display = tg ? 'block' : 'none'; $('tag').style.top = RULES(t) ? '272px' : '64px'; if (tg) $('tagTxt').innerHTML = tg;
+  const rr = RULES(t); $('rules').style.display = rr ? 'block' : 'none'; ['r1','r2','r3','r4','r5','r6'].forEach((id, i) => { $(id).style.opacity = i + 1 <= rr ? 1 : .3; $(id).style.color = i + 1 === rr ? '#ffd23a' : '#e6ebf5'; });
+  const ch = CHUNKS.find(c => t >= c.from && t < c.to);
+  if (ch !== lastCap) { lastCap = ch; $('cap').innerHTML = ch ? ch.map(w => `<span class="${isRed(w[0]) ? 'r' : ''}">${w[0].replace(/[«»]/g, '')}</span>`).join(' ') : ''; }
+  let fl = 0; for (const kk of T.FL) { const d = t - kk; if (d > 0 && d < .14) fl = .25 * (1 - d / .14); }
+  $('flash').setAttribute('opacity', fl);
+}
+window.render = render; window.TOTAL = TOTAL;
+const qt = new URLSearchParams(location.search).get('t');
+if (qt !== null) render(+qt);
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render((performance.now() - t0) / 1000 % TOTAL); requestAnimationFrame(loop); })(); }
+</script>
+</body>
+</html>
