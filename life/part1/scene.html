@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Правила выживания: Дома поговорим</title>
+<style>
+  html,body{margin:0;background:#000}
+  #stage{position:relative;width:540px;height:960px;overflow:hidden;background:#000;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif}
+  #stage svg{position:absolute;inset:0}
+  #cap{position:absolute;left:20px;right:20px;top:640px;text-align:center;font-weight:900;font-size:36px;line-height:1.1;color:#fff;text-transform:uppercase;letter-spacing:.5px;
+       -webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 3px 10px #000a}
+  #cap .r{color:#ff3b3b}
+  #tag{position:absolute;left:0;right:0;top:64px;text-align:center;display:none}
+  #tag span{display:inline-block;background:#121018e6;border:1.5px solid #ffffff26;border-radius:14px;padding:8px 16px;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:17px;box-shadow:0 6px 20px #0008}
+  #tag i{font-style:normal;color:#ff5050}
+  #end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;font-weight:900;text-transform:uppercase;text-align:center}
+  #end .a{font-size:54px;color:#fff}
+  #end .b{font-size:17px;margin-top:14px;color:#ff4b4b;letter-spacing:2px;font-family:Arial,Helvetica,sans-serif}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" width="540" height="960" viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+      <radialGradient id="lamp"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      <radialGradient id="neon"><stop offset="0" stop-color="#ff5fa2" stop-opacity=".5"/><stop offset="1" stop-color="#ff5fa2" stop-opacity="0"/></radialGradient>
+      <radialGradient id="phoneGlow" cx=".5" cy=".4"><stop offset="0" stop-color="#9fc3ff" stop-opacity=".45"/><stop offset="1" stop-color="#9fc3ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1029"/><stop offset="1" stop-color="#2b3566"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3b55"/><stop offset="1" stop-color="#16213a"/></linearGradient>
+      <pattern id="wallp" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="4" fill="#fff"/></pattern>
+      <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <filter id="grain"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+    <g id="world"></g>
+    <rect width="540" height="960" filter="url(#grain)" opacity=".07"/>
+    <rect width="540" height="960" fill="url(#vig)"/>
+    <rect id="flash" width="540" height="960" fill="#fff" opacity="0"/>
+  </svg>
+  <div id="tag"><span id="tagTxt"></span></div>
+  <div id="rules" style="position:absolute;left:24px;right:24px;top:110px;background:#0f1424e6;border:1.5px solid #ffffff26;border-radius:14px;padding:10px 16px 12px;color:#e6ebf5;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:16px;display:none">
+    <div style="text-align:center;color:#ffb84d;font-size:11px;letter-spacing:1.5px;margin-bottom:6px">ЕСЛИ МАМА СКАЗАЛА «ДОМА ПОГОВОРИМ»</div>
+    <div class="i" id="r1">1. УБЕРИ В КОМНАТЕ</div><div class="i" id="r2">2. ПОМОЙ ПОСУДУ</div><div class="i" id="r3">3. ОТКРОЙ ТЕТРАДЬ</div><div class="i" id="r4">4. ПОСТАВЬ ЧАЙНИК</div></div>
+  <div id="cap"></div>
+  <div id="end"><div class="a" id="endA">ПОДПИШИСЬ</div><div class="b">«ПРАВИЛА ВЫЖИВАНИЯ» · НОВЫЕ СЕРИИ</div></div>
+</div>
+<script>
+const WORDS = [["Мама",0.35,0.717],["написала:",0.717,1.45],["«Дома",1.45,1.817],["поговорим».",1.817,2.642],["Без",3.092,3.444],["смайлика.",3.444,4.385],["С",4.735,4.891],["точкой.",4.891,5.831],["У",6.531,6.612],["тебя",6.612,6.938],["есть",6.938,7.264],["двадцать",7.264,7.916],["минут.",7.916,8.323],["Правило",9.023,9.649],["первое:",9.649,10.186],["убери",10.186,10.634],["в",10.634,10.723],["комнате.",10.723,11.35],["Быстро.",11.65,12.653],["Носки",13.053,13.518],["—",13.518,13.612],["под",13.612,13.891],["кровать.",13.891,14.543],["Футболки",14.843,15.668],["—",15.668,15.771],["в",15.771,15.875],["шкаф.",15.875,16.287],["Всё",16.637,16.899],["остальное",16.899,17.685],["—",17.685,17.772],["тоже",17.772,18.121],["в",18.121,18.208],["шкаф.",18.208,18.557],["Правило",19.257,19.902],["второе:",19.902,20.455],["помой",20.455,20.915],["посуду.",20.915,21.468],["Даже",21.818,22.265],["ту,",22.265,22.488],["что",22.488,22.824],["не",22.824,23.047],["твоя.",23.047,23.494],["Особенно",23.894,24.882],["ту.",24.882,25.129],["Правило",25.829,26.418],["третье:",26.418,26.923],["открой",26.923,27.428],["тетрадь.",27.428,28.016],["Неважно",28.366,29.155],["какую.",29.155,29.718],["Главное",30.068,30.724],["—",30.724,30.817],["с",30.817,30.911],["умным",30.911,31.38],["лицом.",31.38,31.848],["Правило",32.548,33.16],["четвёртое:",33.16,33.947],["поставь",33.947,34.559],["чайник.",34.559,35.084],["Мамы",35.434,35.841],["добреют",35.841,36.554],["от",36.554,36.758],["чая.",36.758,37.064],["Пять",37.864,38.335],["минут.",38.335,38.925],["Ключ",39.625,40.082],["в",40.082,40.196],["замке.",40.196,40.767],["Дверь",41.767,42.237],["открывается.",42.237,43.269],["Мама",43.869,44.191],["молча",44.191,44.594],["проходит",44.594,45.238],["на",45.238,45.399],["кухню.",45.399,45.801],["Смотрит",46.301,47.035],["на",47.035,47.244],["посуду.",47.244,47.873],["На",48.273,48.511],["тетрадь.",48.511,49.345],["На",49.745,50.06],["тебя.",50.06,50.69],["А",51.69,51.799],["потом",51.799,52.341],["говорит:",52.341,53.1],["«Я",53.6,53.672],["хотела",53.672,54.107],["сказать…",54.107,54.614],["я",54.614,54.686],["купила",54.686,55.121],["тебе",55.121,55.411],["новые",55.411,55.773],["кроссовки».",55.773,56.425],["Ты",57.325,57.573],["выдыхаешь.",57.573,58.688],["И",59.388,59.47],["тут",59.47,59.717],["дверца",59.717,60.209],["шкафа",60.209,60.619],["медленно",60.619,61.276],["открывается.",61.276,62.179],["Вот",63.679,63.929],["теперь",63.929,64.429],["—",64.429,64.512],["поговорим.",64.512,65.263]];
+const RED = ['дома','поговорим','смайлика','точкой','двадцать','быстро','кровать','шкаф','посуду','твоя','особенно','тетрадь','умным','чайник','добреют','пять','ключ','замке','молча','тебя','кроссовки','выдыхаешь','шкафа','открывается','теперь'];
+const LAST = WORDS[WORDS.length - 1][2];
+const END = LAST + 3.0, TOTAL = END + 2.6;
+const lw = w => w.toLowerCase().replace(/[^а-яё]/g, '');
+function WE(word, n = 1) { let c = 0; for (const w of WORDS) if (lw(w[0]) === word && ++c === n) return w[1]; throw new Error('no ' + word); }
+const CHUNKS = [];
+{ let c = [];
+  const flush = () => { if (c.length) CHUNKS.push(c); c = []; };
+  WORDS.forEach(w => { if (w[0] === '—') return; c.push(w); if (/[.,:…»!?]$/.test(w[0]) || c.length >= 3) flush(); }); flush();
+  CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; c.from = c[0][1] - .05; const last = c[c.length - 1][2]; c.to = n ? Math.min(n[0][1] - .05, last + .6) : last + .9; });
+}
+const isRed = w => RED.some(r => lw(w).startsWith(r));
+
+/* ---------- утилиты ---------- */
+const O = '#15111a', SW = 3.5;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
+const lerp = (a, b, k) => a + (b - a) * clamp(k);
+const fade = (t, at, d = .35) => ease((t - at) / d);
+function rand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const st = `stroke="${O}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"`;
+const JACKET = '#cf2f36', JD = '#9e1f27', SKIN = '#f2c6a2', HAIR = '#3a2420', HOOD = '#7d828c', HOODD = '#5d626c';
+function cam(content, z, cx, cy) {
+  z = Math.max(1, z); cx = clamp(cx, 270 / z, 540 - 270 / z); cy = clamp(cy, 480 / z, 960 - 480 / z);
+  return `<g transform="translate(270 480) scale(${z}) translate(${-cx} ${-cy})">${content}</g>`;
+}
+function eye(x, y, r, px = 0, py = 0, pr = .3) {
+  return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.12}" fill="#fbf6ea" ${st}/><circle cx="${x + px}" cy="${y + py}" r="${r * pr}" fill="${O}"/><circle cx="${x + px + r * .12}" cy="${y + py - r * .14}" r="${r * .1}" fill="#fff"/>`;
+}
+
+/* ---------- объекты: ЖИЗНЬ ---------- */
+const HOODK = '#2fa39b', HOODKD = '#23807a', SKINK = '#f2c6a2', HAIRK = '#3a2a22', CARD = '#8a5aa8', SKINM = '#eab894';
+function hexMix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); k = clamp(k); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+function mouthOf(m) {
+  return m === 'o' ? `<ellipse cx="0" cy="44" rx="8" ry="10" fill="#5a1f1f" ${st}/>` : m === 'grit' ? `<rect x="-16" y="38" width="32" height="12" rx="4" fill="#fff" ${st}/><line x1="-16" y1="44" x2="16" y2="44" stroke="${O}" stroke-width="2"/>`
+    : m === 'smile' ? `<path d="M-16 38 Q0 54 16 38" fill="#fff" ${st}/>` : m === 'smug' ? `<path d="M-12 44 Q4 48 16 36" fill="none" ${st}/>` : m === 'angry' ? `<path d="M-16 48 Q0 36 16 48" fill="none" ${st}/>` : `<path d="M-10 44 L10 44" fill="none" ${st}/>`;
+}
+function kid(o = {}) { // голова в (0,0)
+  const px = o.px || 0, py = o.py || 0, r = o.wide ? 18 : 14, t = o.t || 0;
+  let sweat = ''; if (o.sweat) for (let i = 0; i < 2; i++) { const p = (t * .7 + i / 2) % 1, sx = [-52, 54][i]; sweat += `<path d="M${sx} ${-10 + p * 44} q-6 10 0 14 q6 -4 0 -14Z" fill="#8fd0ff" ${st} stroke-width="2" opacity="${1 - p * .6}"/>`; }
+  const brows = o.scared ? 'M-40 -6 L-12 -12 M12 -12 L40 -6' : o.smart ? 'M-40 -2 L-12 -10 M12 -10 L40 -2' : 'M-40 -4 L-12 -6 M12 -6 L40 -4';
+  return `<g>${o.body !== false ? `<path d="M-130 250 Q-124 104 -46 92 L46 92 Q124 104 130 250Z" fill="${HOODK}" ${st}/><path d="M-66 96 Q0 150 66 96 Q56 78 0 74 Q-56 78 -66 96Z" fill="${HOODKD}" ${st}/>
+      <path d="M-20 120 L-24 170 M20 120 L24 170" stroke="#f4f4f0" stroke-width="5" stroke-linecap="round"/><path d="M-60 200 Q0 214 60 200 L56 240 L-56 240Z" fill="${HOODKD}" ${st}/>` : ''}
+    <ellipse cx="0" cy="8" rx="60" ry="64" fill="${o.red ? '#f2a48a' : SKINK}" ${st}/>
+    <path d="M-64 0 Q-70 -70 -10 -72 Q60 -78 66 -6 L56 -24 L44 -10 L36 -34 L20 -16 L10 -40 L-6 -20 L-20 -42 L-30 -18 L-44 -36 L-50 -12Z" fill="${HAIRK}" ${st}/>
+    ${o.smart ? `<circle cx="-23" cy="20" r="22" fill="none" ${st}/><circle cx="23" cy="20" r="22" fill="none" ${st}/><path d="M-1 20 L1 20" ${st}/>` : ''}
+    ${o.closed ? `<path d="M-36 22 Q-23 30 -10 22 M10 22 Q23 30 36 22" fill="none" ${st}/>` : `${eye(-23, 20, r, px, py)}${eye(23, 20, r, px, py)}`}
+    <path d="${brows}" fill="none" ${st}/><path d="M-2 30 Q-6 38 2 40" fill="none" stroke="${O}" stroke-width="2.5"/>${mouthOf(o.mouth)}
+    <ellipse cx="-38" cy="40" rx="11" ry="7" fill="#e86a6a" opacity=".5"/><ellipse cx="38" cy="40" rx="11" ry="7" fill="#e86a6a" opacity=".5"/>${sweat}</g>`;
+}
+function kidBody(t, o = {}) { // ноги в (0,0)
+  const up = o.up || 0, aL = o.aL ?? up, aR = o.aR ?? up;
+  const arm = (side, a) => `<g transform="translate(${side * 56} -280) rotate(${side * lerp(18, 140, a)})"><rect x="-17" y="0" width="34" height="140" rx="16" fill="${HOODK}" ${st}/><ellipse cx="0" cy="146" rx="20" ry="18" fill="${SKINK}" ${st}/></g>`;
+  return `<g><rect x="-50" y="-160" width="42" height="160" rx="16" fill="#3d5a8a" ${st}/><rect x="8" y="-160" width="42" height="160" rx="16" fill="#3d5a8a" ${st}/>
+    <ellipse cx="-30" cy="0" rx="32" ry="14" fill="#f4f4f0" ${st}/><ellipse cx="30" cy="0" rx="32" ry="14" fill="#f4f4f0" ${st}/>${arm(-1, aL)}${arm(1, aR)}
+    <path d="M-70 -150 Q-80 -280 -50 -310 L50 -310 Q80 -280 70 -150Z" fill="${HOODK}" ${st}/>
+    <g transform="translate(0 -370) scale(.62)">${kid(Object.assign({ t, body: false }, o.face || {}))}</g></g>`;
+}
+function mom(o = {}) { // голова в (0,0)
+  const px = o.px || 0, py = o.py || 0, mood = o.mood || 'stern';
+  const brows = mood === 'warm' ? 'M-40 -6 Q-26 -14 -12 -8 M12 -8 Q26 -14 40 -6' : mood === 'angry' ? 'M-42 -14 L-12 0 M12 0 L42 -14' : 'M-40 -6 L-12 -4 M12 -4 L40 -6';
+  let steam = ''; if (mood === 'angry' && o.t !== undefined) for (let i = 0; i < 2; i++) { const p = (o.t * 1.2 + i / 2) % 1; steam += `<g opacity="${1 - p}"><circle cx="${-80 - p * 30}" cy="${-60 - p * 60}" r="${10 + p * 16}" fill="#fff"/><circle cx="${80 + p * 30}" cy="${-60 - p * 60}" r="${10 + p * 16}" fill="#fff"/></g>`; }
+  return `<g>${o.body !== false ? `<path d="M-130 250 Q-124 104 -46 92 L46 92 Q124 104 130 250Z" fill="${CARD}" ${st}/><path d="M-30 92 L0 160 L30 92" fill="#f4e8f0" ${st}/>
+      <circle cx="0" cy="180" r="6" fill="#f4e8f0" ${st}/><circle cx="0" cy="214" r="6" fill="#f4e8f0" ${st}/>` : ''}
+    <circle cx="0" cy="-86" r="34" fill="#6b3a2a" ${st}/>
+    <ellipse cx="0" cy="8" rx="58" ry="64" fill="${mood === 'angry' ? '#ef9a80' : SKINM}" ${st}/>
+    <path d="M-62 14 Q-70 -60 0 -64 Q70 -60 62 14 Q50 -24 0 -30 Q-50 -24 -62 14Z" fill="#6b3a2a" ${st}/>
+    <circle cx="-60" cy="40" r="7" fill="#ffd23a" ${st} stroke-width="2"/><circle cx="60" cy="40" r="7" fill="#ffd23a" ${st} stroke-width="2"/>
+    ${o.closed ? `<path d="M-36 22 Q-23 30 -10 22 M10 22 Q23 30 36 22" fill="none" ${st}/>` : `${eye(-23, 20, 13, px, py)}${eye(23, 20, 13, px, py)}`}
+    <path d="${brows}" fill="none" ${st}/><path d="M-2 30 Q-6 38 2 40" fill="none" stroke="${O}" stroke-width="2.5"/>
+    ${mood === 'warm' ? `<path d="M-16 40 Q0 52 16 40" fill="#c0392b" ${st}/>` : mood === 'angry' ? `<rect x="-18" y="38" width="36" height="12" rx="4" fill="#fff" ${st}/>` : `<path d="M-12 44 L12 44" ${st}/>`}
+    <ellipse cx="-38" cy="40" rx="10" ry="6" fill="#e86a6a" opacity=".45"/><ellipse cx="38" cy="40" rx="10" ry="6" fill="#e86a6a" opacity=".45"/>${steam}</g>`;
+}
+function momBody(t, o = {}) {
+  const arm = side => `<g transform="translate(${side * 56} -280) rotate(${side * (o.cross ? 60 : 16)})"><rect x="-17" y="0" width="34" height="140" rx="16" fill="${CARD}" ${st}/><ellipse cx="0" cy="146" rx="18" ry="16" fill="${SKINM}" ${st}/></g>`;
+  return `<g><path d="M-60 -170 L60 -170 L74 -10 L-74 -10Z" fill="#3a3a4a" ${st}/><ellipse cx="-30" cy="0" rx="30" ry="12" fill="#5a2a2a" ${st}/><ellipse cx="30" cy="0" rx="30" ry="12" fill="#5a2a2a" ${st}/>${arm(-1)}${arm(1)}
+    <path d="M-70 -150 Q-80 -280 -50 -310 L50 -310 Q80 -280 70 -150Z" fill="${CARD}" ${st}/>
+    <g transform="translate(0 -370) scale(.62)">${mom(Object.assign({ t, body: false }, o.face || {}))}</g></g>`;
+}
+function wallBG(col = '#f3e3c8', floor = '#c98f5a') {
+  return `<rect width="540" height="960" fill="${col}"/><path d="M0 0 L540 0 L540 700 L0 700Z" fill="url(#wallp)" opacity=".25"/><rect y="700" width="540" height="260" fill="${floor}"/><path d="M0 700 L540 700" ${st}/>
+    ${[...Array(6)].map((_, i) => `<path d="M${i * 110 - 20} 700 L${i * 140 - 120} 960" stroke="#a87444" stroke-width="3"/>`).join('')}`;
+}
+function wardrobe(x, y, s, open, t) {
+  let spill = ''; if (open > 0) { const r = rand(77); const cols = ['#e04848', '#3d7ab8', '#ffd23a', '#38c172', '#f4f4f0', '#8a5aa8'];
+    for (let i = 0; i < 22; i++) { const p = clamp(open * 1.6 - r() * .6), ang = r() * 1.6 - .8, d = p * (180 + r() * 220);
+      spill += `<g transform="translate(${Math.sin(ang) * d} ${-120 + p * p * 300 + r() * 40}) rotate(${p * 300 * (r() - .5)})"><rect x="-24" y="-16" width="48" height="32" rx="8" fill="${cols[i % 6]}" ${st} stroke-width="2.5"/></g>`; } }
+  return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-130" y="-420" width="260" height="420" rx="10" fill="#b07a4a" ${st}/>
+    <rect x="-118" y="-408" width="236" height="396" fill="#3a2a22"/>
+    ${open > 0 ? `<rect x="-112" y="-400" width="224" height="380" fill="${['#e04848', '#3d7ab8', '#ffd23a'][0]}" opacity=".0"/>` : ''}
+    <g transform="translate(-118 -408) scale(${1 - open * .85} 1)"><rect width="118" height="396" fill="#c98f5a" ${st}/><circle cx="104" cy="200" r="7" fill="#ffd23a" ${st}/></g>
+    <g transform="translate(118 -408) scale(${-(1 - open * .85)} 1)"><rect width="118" height="396" fill="#c98f5a" ${st}/><circle cx="104" cy="200" r="7" fill="#ffd23a" ${st}/></g>
+    ${open > .9 || !open ? '' : ''}${spill}
+    ${o_bulge(open, t)}</g>`;
+}
+function o_bulge(open, t) { return open === 0 ? '' : ''; }
+function bulgeWardrobe(x, y, s, t, k) { // переполненный шкаф (дверцы выгибаются)
+  const b = 1 + .04 * Math.sin(t * 10) * k;
+  return `<g transform="translate(${x} ${y}) scale(${s * b} ${s})"><rect x="-130" y="-420" width="260" height="420" rx="10" fill="#b07a4a" ${st}/>
+    <path d="M-118 -408 L0 -408 Q14 -210 0 -12 L-118 -12Z" fill="#c98f5a" ${st}/><path d="M118 -408 L0 -408 Q-14 -210 0 -12 L118 -12Z" fill="#c98f5a" ${st}/>
+    <path d="M-6 -300 q12 6 0 12 M-4 -150 q14 4 0 14" stroke="#e04848" stroke-width="8" fill="none"/><circle cx="-14" cy="-210" r="7" fill="#ffd23a" ${st}/><circle cx="14" cy="-210" r="7" fill="#ffd23a" ${st}/></g>`;
+}
+function bed(x, y) {
+  return `<g transform="translate(${x} ${y})"><rect x="-150" y="-90" width="300" height="90" rx="12" fill="#5b7fa8" ${st}/><rect x="-170" y="-170" width="30" height="190" rx="8" fill="#8a5a32" ${st}/><rect x="140" y="-120" width="30" height="140" rx="8" fill="#8a5a32" ${st}/>
+    <rect x="-136" y="-122" width="90" height="40" rx="16" fill="#f4f4f0" ${st}/><path d="M-150 0 L150 0 L150 20 L-150 20Z" fill="#4a6a90" ${st}/></g>`;
+}
+function messItems(k, seed = 5) {
+  const r = rand(seed), cols = ['#e04848', '#3d7ab8', '#ffd23a', '#38c172', '#f4f4f0', '#8a5aa8']; let s = '';
+  for (let i = 0; i < 16; i++) { if (i / 16 >= k) continue; const x = 40 + r() * 460, y = 740 + r() * 190, rot = r() * 60 - 30;
+    s += i % 3 === 0 ? `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-10 -24 L10 -24 L10 8 Q10 18 22 18 L22 26 L-10 26Z" fill="${cols[i % 6]}" ${st} stroke-width="2.5"/></g>`
+      : `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-34 -20 L-14 -26 Q0 -16 14 -26 L34 -20 L28 -4 L20 -6 L20 24 L-20 24 L-20 -6 L-28 -4Z" fill="${cols[i % 6]}" ${st} stroke-width="2.5"/></g>`; }
+  return s;
+}
+function room(t, o = {}) {
+  let s = wallBG() + `<g transform="translate(150 160)"><rect width="180" height="200" fill="#9fd0f0" ${st}/><path d="M90 0 L90 200 M0 100 L180 100" ${st}/></g>`;
+  s += `<rect x="40" y="420" width="90" height="70" rx="6" fill="#fff" ${st}/><path d="M50 470 l20 -20 l15 12 l20 -26 l15 34" stroke="#38c172" stroke-width="4" fill="none"/>`;
+  s += o.bulge ? bulgeWardrobe(410, 720, 1, t, o.bulge) : wardrobe(410, 720, 1, o.open || 0, t);
+  s += bed(170, 760) + messItems(o.mess ?? 1);
+  return s;
+}
+function phoneMsg(t, k) {
+  const typing = t < .6, dot = i => .4 + .6 * Math.abs(Math.sin(t * 6 + i));
+  return wallBG('#2a2438', '#1d1a26') + `<rect width="540" height="960" fill="#000" opacity=".3"/>
+    <g transform="translate(270 470)"><rect x="-190" y="-360" width="380" height="720" rx="44" fill="#1d1d24" ${st}/><rect x="-170" y="-330" width="340" height="660" rx="20" fill="#f4f1ea"/>
+    <rect x="-170" y="-330" width="340" height="90" rx="20" fill="#e9e3d6"/><circle cx="-120" cy="-285" r="28" fill="${CARD}" ${st}/><text x="-80" y="-276" fill="${O}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="26">Мама ❤️</text>
+    ${typing ? `<g transform="translate(-100 -150)"><rect x="-40" y="-26" width="110" height="52" rx="26" fill="#fff" ${st} stroke-width="2.5"/>${[0, 1, 2].map(i => `<circle cx="${-12 + i * 24}" cy="0" r="7" fill="#888" opacity="${dot(i)}"/>`).join('')}</g>`
+      : `<g transform="translate(-150 -190)"><rect width="280" height="80" rx="22" fill="#fff" ${st} stroke-width="2.5"/><text x="20" y="50" fill="${O}" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="30">Дома поговорим.</text><text x="196" y="72" fill="#999" font-family="Arial,Helvetica,sans-serif" font-size="16">17:40</text></g>`}
+    </g>`;
+}
+function bigClock(t, txt, urgent) {
+  const sh = urgent ? Math.sin(t * 40) * 3 : 0;
+  return `<g transform="translate(${270 + sh} 400)"><rect x="-200" y="-90" width="400" height="180" rx="30" fill="#1d1d24" ${st}/><text x="0" y="45" text-anchor="middle" fill="${urgent ? '#ff4b4b' : '#4fe08a'}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="120">${txt}</text>
+    <rect x="-150" y="-130" width="40" height="44" rx="8" fill="#e04848" ${st}/><rect x="110" y="-130" width="40" height="44" rx="8" fill="#e04848" ${st}/></g>`;
+}
+function sinkScene(t, k) {
+  let s = wallBG('#dfeef0', '#9aa6b8') + `<g opacity=".5">${[...Array(10)].map((_, i) => `<path d="M${i * 60} 0 L${i * 60} 700" stroke="#fff" stroke-width="3"/>`).join('')}${[...Array(12)].map((_, i) => `<path d="M0 ${i * 60} L540 ${i * 60}" stroke="#fff" stroke-width="3"/>`).join('')}</g>`;
+  s += `<rect x="0" y="560" width="540" height="400" fill="#c9ccd4" ${st}/><path d="M60 580 L480 580 L450 720 L90 720Z" fill="#8a929e" ${st}/><path d="M270 430 L270 380 L340 380 L340 420" fill="none" stroke="#9aa0ab" stroke-width="16" stroke-linecap="round"/>`;
+  const n = Math.round(lerp(7, 0, k)); for (let i = 0; i < n; i++) s += `<ellipse cx="${200 + (i % 2) * 40}" cy="${640 - i * 16}" rx="90" ry="18" fill="${['#fff', '#f4d4a0', '#d9eef9'][i % 3]}" ${st} stroke-width="2.5"/>`;
+  const cn = 7 - n; for (let i = 0; i < cn; i++) s += `<ellipse cx="420" cy="${700 - i * 14}" rx="70" ry="14" fill="#fff" ${st} stroke-width="2.5"/>`;
+  for (let i = 0; i < 8; i++) { const p = (t * .6 + i / 8) % 1; s += `<circle cx="${180 + Math.sin(i * 2) * 90}" cy="${600 - p * 200}" r="${8 + i % 3 * 5}" fill="#fff" opacity="${(1 - p) * .8}" ${st} stroke-width="1.5"/>`; }
+  s += `<g transform="translate(${200 + Math.sin(t * 14) * 30} 620)"><rect x="-30" y="-20" width="60" height="40" rx="8" fill="#ffd23a" ${st}/></g><ellipse cx="${200 + Math.sin(t * 14) * 30}" cy="660" rx="40" ry="30" fill="#f4c542" ${st}/>`;
+  return s;
+}
+function deskScene(t, k) {
+  let s = wallBG('#e8f0e0', '#c98f5a') + `<rect x="-20" y="640" width="580" height="40" fill="#8a5a32" ${st}/>`;
+  s += `<g transform="translate(270 560) scale(1.8)">${kid({ t, smart: true, mouth: 'smug', px: 2, py: 6 })}</g>`;
+  s += `<g transform="translate(270 820) rotate(${Math.sin(t) * 2})"><path d="M-200 -60 L0 -40 L200 -60 L200 100 L0 120 L-200 100Z" fill="#fff" ${st}/><path d="M0 -40 L0 120" ${st}/>
+    ${[...Array(5)].map((_, i) => `<path d="M-180 ${-30 + i * 24} L-20 ${-20 + i * 24} M20 ${-20 + i * 24} L180 ${-30 + i * 24}" stroke="#9fc3e0" stroke-width="2"/>`).join('')}
+    <text x="-100" y="30" text-anchor="middle" fill="#3d5a8a" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="30" transform="rotate(4 -100 30)">x² + ?</text></g>`;
+  return s;
+}
+function kettleScene(t, k) {
+  let s = wallBG('#f6e6d0', '#c98f5a') + `<rect x="-20" y="620" width="580" height="60" fill="#e9e3d6" ${st}/>`;
+  const boil = clamp(k * 1.5);
+  for (let i = 0; i < 6; i++) { const p = (t * .7 + i / 6) % 1; s += `<circle cx="${330 + p * 60 + Math.sin(p * 6 + i) * 14}" cy="${380 - p * 260}" r="${14 + p * 30}" fill="#fff" opacity="${(1 - p) * .7 * boil}"/>`; }
+  s += `<g transform="translate(250 600)"><path d="M-110 0 Q-130 -180 0 -190 Q130 -180 110 0Z" fill="#e04848" ${st}/><rect x="-40" y="-212" width="80" height="26" rx="10" fill="#3a3a42" ${st}/><path d="M110 -110 L170 -190 L180 -180 L120 -90" fill="#e04848" ${st}/>
+    <path d="M-110 -140 Q-170 -100 -110 -40" fill="none" stroke="#3a3a42" stroke-width="16"/><circle cx="-60" cy="-40" r="10" fill="${boil > .2 ? '#ffd23a' : '#555'}" ${st}/></g>`;
+  s += `<g transform="translate(420 620)"><path d="M-40 -80 L40 -80 L34 0 L-34 0Z" fill="#f4f4f0" ${st}/><path d="M40 -60 Q70 -50 40 -24" fill="none" ${st}/><text x="0" y="-30" text-anchor="middle" font-size="30">❤️</text></g>`;
+  return s;
+}
+function doorScene(t, k, open) {
+  let s = wallBG('#e8dcc8', '#a87444') + `<rect x="120" y="180" width="300" height="520" fill="#2a2018" ${st}/>`;
+  s += `<g transform="translate(120 180) scale(${1 - open * .75} 1)"><rect width="300" height="520" fill="#7a4a2a" ${st}/><rect x="30" y="40" width="240" height="200" rx="8" fill="none" stroke="#5a3a20" stroke-width="5"/><rect x="30" y="280" width="240" height="200" rx="8" fill="none" stroke="#5a3a20" stroke-width="5"/>
+    <circle cx="260" cy="300" r="14" fill="#ffd23a" ${st}/><g transform="translate(260 336) rotate(${open > 0 ? 90 : Math.min(90, k * 300)})"><rect x="-4" y="-18" width="8" height="30" fill="#c9ccd4" ${st} stroke-width="2"/><circle cy="-22" r="9" fill="#c9ccd4" ${st} stroke-width="2"/></g></g>`;
+  if (open > .3) s += `<g transform="translate(270 700) scale(.6)" opacity="${ease((open - .3) * 3)}">${momBody(t, { face: { mood: 'stern' } })}</g>`;
+  s += `<rect x="0" y="0" width="540" height="960" fill="#ffd27a" opacity="${open * .12}"/>`;
+  return s;
+}
+function lookScene(t, target) {
+  const px = target === 0 ? -10 : target === 1 ? 0 : 10, py = target === 1 ? 8 : 0;
+  return wallBG('#f6e6d0', '#c98f5a') + `<g transform="translate(270 560) scale(2.2)">${mom({ t, mood: 'stern', px, py })}</g>`;
+}
+function sneakers(t, k) {
+  let s = wallBG('#f6e6d0', '#c98f5a') + `<g transform="translate(150 640) scale(1.15)">${mom({ t, mood: 'warm' })}</g>`;
+  const o = ease(k * 2);
+  s += `<g transform="translate(400 760)"><rect x="-110" y="-60" width="220" height="120" rx="8" fill="#f4f4f0" ${st}/><rect x="-118" y="${-80 - o * 70}" width="236" height="40" rx="8" fill="#e04848" ${st} transform="rotate(${-o * 14} -118 -60)"/>
+    <g opacity="${o}"><path d="M-80 -40 Q-80 -90 -40 -90 L10 -60 L80 -50 Q100 -40 90 -20 L-80 -20Z" fill="#fff" ${st}/><path d="M-80 -20 L90 -20 L90 -8 L-80 -8Z" fill="#e04848" ${st}/><path d="M-40 -70 l30 20 M-30 -80 l30 20" stroke="#3d7ab8" stroke-width="4"/></g>
+    ${o > .5 ? [...Array(6)].map((_, i) => `<path d="M${Math.cos(i) * 130} ${-90 + Math.sin(i) * 50} l${Math.cos(i) * 20} ${Math.sin(i) * 14}" stroke="#ffd23a" stroke-width="6" stroke-linecap="round"/>`).join('') : ''}</g>`;
+  return s;
+}
+function relief(t, k) {
+  let s = wallBG('#f6e6d0', '#c98f5a') + `<g transform="translate(270 620) scale(2.1)">${kid({ t, closed: true, mouth: 'smile' })}</g>`;
+  const p = (t * .8) % 1; s += `<g opacity="${1 - p}"><circle cx="${330 + p * 60}" cy="${700 - p * 40}" r="${16 + p * 20}" fill="#fff"/><circle cx="${360 + p * 80}" cy="${690 - p * 50}" r="${10 + p * 14}" fill="#fff"/></g>`;
+  return s;
+}
+function avalanche(t, k) {
+  return cam(room(t, { mess: 0, open: ease(k * 1.4) }) + `<g transform="translate(150 900) scale(.5)">${kidBody(t, { up: .9, face: { wide: true, scared: true, mouth: 'o' } })}</g>`, lerp(1.2, 1, ease(k)), 380, 520);
+}
+function angryMom(t, k) {
+  return wallBG('#f0c8b8', '#b06a5e') + `<rect width="540" height="960" fill="#e04848" opacity="${.08 + .06 * Math.sin(t * 8)}"/><g transform="translate(270 580) scale(${lerp(2, 2.4, ease(k))})">${mom({ t, mood: 'angry', px: 0, py: 4 })}</g>`;
+}
+/* ---------- сцены ---------- */
+const T = {};
+function initTimes() {
+  T.bez = WE('без'); T.u = WE('у'); T.perv = WE('первое'); T.noski = WE('носки'); T.fut = WE('футболки'); T.vse = WE('всё'); T.vtor = WE('второе'); T.dazhe = WE('даже'); T.tret = WE('третье'); T.glav = WE('главное');
+  T.chetv = WE('четвёртое'); T.mamy = WE('мамы'); T.pyat = WE('пять'); T.klyuch = WE('ключ'); T.dver = WE('дверь'); T.mama2 = WE('мама', 2); T.smotr = WE('смотрит'); T.tetr2 = WE('тетрадь', 2); T.tebya2 = WE('тебя', 2);
+  T.a = WE('а'); T.kup = WE('купила'); T.ty = WE('ты'); T.i = WE('и'); T.vot = WE('вот');
+  T.FL = [0.03, T.klyuch, T.i + .8, T.vot];
+}
+const RULES = t => t >= T.perv && t < T.pyat - .05 ? (t < T.vtor ? 1 : t < T.tret ? 2 : t < T.chetv ? 3 : 4) : 0;
+const SCENES = () => [
+  [0, T.bez - .05, (t, k) => cam(phoneMsg(t, k), lerp(1, 1.15, ease(k)), 270, 400), () => '📱 <i>МАМА</i>'],
+  [T.bez - .05, T.u - .05, (t, k) => cam(phoneMsg(t + 5, k), lerp(1.6, 1.9, ease(k)), 260, 330), () => 'БЕЗ 🙂 · <i>С ТОЧКОЙ</i>'],
+  [T.u - .05, T.perv - .05, (t, k) => wallBG() + bigClock(t, '20:00', false) + `<g transform="translate(270 760) scale(1.3)">${kid({ t, wide: true, scared: true, mouth: 'o', sweat: 1 })}</g>`, () => '⏱ <i>20 МИНУТ</i>'],
+  [T.perv - .05, T.noski - .05, (t, k) => room(t, { mess: 1 }) + `<g transform="translate(300 900) scale(.55)">${kidBody(t, { face: { wide: true, scared: true, mouth: 'o', px: -6 } })}</g>`, null],
+  [T.noski - .05, T.vtor - .05, (t, k) => { const w = Math.sin(t * 14);
+    return room(t, { mess: 1 - ease(k), bulge: t > T.vse ? 1 : 0 }) + `<g transform="translate(${lerp(240, 290, (w + 1) / 2)} 900) scale(.55)">${kidBody(t, { aL: .5 + .4 * w, aR: .5 - .4 * w, face: { mouth: 'grit', sweat: 1 } })}</g>`; },
+    t => t > T.vse ? 'ВСЁ → <i>В ШКАФ</i>' : t > T.fut ? 'ФУТБОЛКИ → <i>В ШКАФ</i>' : 'НОСКИ → <i>ПОД КРОВАТЬ</i>'],
+  [T.vtor - .05, T.tret - .05, (t, k) => sinkScene(t, k), t => t > T.dazhe ? '🍽 ДАЖЕ <i>НЕ ТВОЮ</i>' : null],
+  [T.tret - .05, T.chetv - .05, (t, k) => deskScene(t, k), t => t > T.glav ? '🤓 <i>УМНОЕ ЛИЦО</i>' : null],
+  [T.chetv - .05, T.pyat - .05, (t, k) => kettleScene(t, k), t => t > T.mamy ? '☕ МАМЫ <i>ДОБРЕЮТ</i>' : null],
+  [T.pyat - .05, T.klyuch - .05, (t, k) => room(t, { mess: 0 }) + bigClock(t, '05:00', true) + `<g transform="translate(150 900) scale(.5)">${kidBody(t, { face: { smart: false, mouth: 'smug' } })}</g>`, () => '⏱ <i>5 МИНУТ</i>'],
+  [T.klyuch - .05, T.dver - .05, (t, k) => cam(doorScene(t, k, 0), lerp(1.6, 2, ease(k)), 380, 500), () => '🔑 <i>КЛЮЧ В ЗАМКЕ</i>'],
+  [T.dver - .05, T.mama2 - .05, (t, k) => doorScene(t, 1, ease(k * 1.5)), null],
+  [T.mama2 - .05, T.smotr - .05, (t, k) => wallBG('#f6e6d0', '#c98f5a') + `<rect x="-20" y="620" width="580" height="60" fill="#e9e3d6" ${st}/>` + `<g transform="translate(${lerp(560, 270, ease(k))} ${900 + Math.abs(Math.sin(t * 5)) * -6}) scale(.62)">${momBody(t, { face: { mood: 'stern', px: -6 } })}</g>`, () => '🤐 <i>МОЛЧА</i>'],
+  [T.smotr - .05, T.a - .05, (t, k) => cam(lookScene(t, t < T.tetr2 ? 0 : t < T.tebya2 ? 1 : 2), t > T.tebya2 ? 1.25 : 1, 270, 520), t => t > T.tebya2 ? '👀 <i>НА ТЕБЯ</i>' : t > T.tetr2 ? '👀 НА ТЕТРАДЬ' : '👀 НА ПОСУДУ'],
+  [T.a - .05, T.ty - .05, (t, k) => sneakers(t, (t - T.kup) / 1.5), t => t > T.kup ? '👟 <i>НОВЫЕ КРОССОВКИ!</i>' : null],
+  [T.ty - .05, T.i - .05, (t, k) => relief(t, k), () => '😮‍💨 <i>ФУХ</i>'],
+  [T.i - .05, T.vot - .05, (t, k) => avalanche(t, (t - T.i) / (T.vot - T.i)), t => t > T.i + 1.5 ? '🚪 <i>ШКАФ</i>' : null],
+  [T.vot - .05, END, (t, k) => angryMom(t, k), () => '😡 <i>ВОТ ТЕПЕРЬ</i> ПОГОВОРИМ'],
+];
+const DARK = a => `<rect width="540" height="960" fill="#05060c" opacity="${a}"/>`;
+
+/* ---------- кадр ---------- */
+const $ = id => document.getElementById(id);
+let LIST = null, lastCap = null;
+function render(t) {
+  if (!LIST) { initTimes(); LIST = SCENES(); }
+  const end = t >= END;
+  $('end').style.display = end ? 'flex' : 'none';
+  $('turb').setAttribute('seed', Math.floor(t * 24) % 9);
+  if (end) { const g = (t * 30 | 0) % 6 < 2 ? 5 : 2; $('endA').style.textShadow = `${-g}px 0 #ff2a5a, ${g}px 0 #23e6ff`; $('tag').style.display = 'none'; $('cap').innerHTML = ''; return; }
+  const sc = LIST.find(s => t >= s[0] && t < s[1]) || LIST[LIST.length - 1];
+  $('world').innerHTML = sc[2](t, (t - sc[0]) / (sc[1] - sc[0]));
+  const tg = sc[3] ? sc[3](t) : null;
+  $('tag').style.display = tg ? 'block' : 'none'; $('tag').style.top = RULES(t) ? '244px' : '64px'; if (tg) $('tagTxt').innerHTML = tg;
+  const rr = RULES(t); $('rules').style.display = rr ? 'block' : 'none'; ['r1','r2','r3','r4'].forEach((id, i) => { $(id).style.opacity = i + 1 <= rr ? 1 : .3; $(id).style.color = i + 1 === rr ? '#ffd23a' : '#e6ebf5'; });
+  const ch = CHUNKS.find(c => t >= c.from && t < c.to);
+  if (ch !== lastCap) { lastCap = ch; $('cap').innerHTML = ch ? ch.map(w => `<span class="${isRed(w[0]) ? 'r' : ''}">${w[0].replace(/[«»]/g, '')}</span>`).join(' ') : ''; }
+  let fl = 0; for (const kk of T.FL) { const d = t - kk; if (d > 0 && d < .14) fl = .25 * (1 - d / .14); }
+  $('flash').setAttribute('opacity', fl);
+}
+window.render = render; window.TOTAL = TOTAL;
+const qt = new URLSearchParams(location.search).get('t');
+if (qt !== null) render(+qt);
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render((performance.now() - t0) / 1000 % TOTAL); requestAnimationFrame(loop); })(); }
+</script>
+</body>
+</html>
