@@ -127,14 +127,14 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:10p
         <div><div class="sub" style="font-size:14px;margin-bottom:6px">Категория</div><div class="chips" id="chips"></div></div>
         <div class="row2">
           <label>Дата <input type="date" id="date" required></label>
-          <label>Валюта <select id="cur"><option>₽</option><option>$</option><option>€</option><option>₸</option><option>сом</option><option>₴</option><option>Br</option></select></label>
+          <label>Валюта <select id="cur"><option>₸</option><option>₽</option><option>$</option><option>€</option><option>сом</option><option>₴</option><option>Br</option></select></label>
         </div>
         <label>Заметка <input id="noteIn" maxlength="80" placeholder="Например: молоко и хлеб"></label>
         <div class="row2">
           <button class="primary" id="save" type="submit">Добавить</button>
           <button type="button" id="cancel" hidden>Отмена</button>
         </div>
-        <label>Бюджет на месяц <input id="budget" inputmode="decimal" placeholder="Не задан"></label>
+        <label>Бюджет на месяц <input id="budget" inputmode="decimal" placeholder="Например: 400000"></label>
       </form>
     </section>
   </div>
@@ -173,17 +173,17 @@ const today=()=>ymd(new Date());
 const nf=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2});
 const LS="expenses.v1",LSS="expenses.settings.v1";
 
-let items=[],settings={cur:"₽",budget:0},view=new Date(),cat="food",ftype="exp",ctype="exp",ltype="",editId=null,filter=null,lastDel=null,col=null,toastT=0;
+let items=[],settings={cur:"₸",budget:0,curSet:false},view=new Date(),cat="food",ftype="exp",ctype="exp",ltype="",editId=null,filter=null,lastDel=null,col=null,toastT=0;
 view=new Date(view.getFullYear(),view.getMonth(),1);
 const money=v=>nf.format(v)+" "+settings.cur;
 
 function demo(){
   const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
-  const r=[[1,"home",32000,"Аренда"],[1,"phone",650,"Мобильная связь"],[2,"food",2380,"Продукты на неделю"],[3,"move",1500,"Проездной"],[4,"cafe",420,"Кофе и круассан"],[5,"food",960,"Овощи, сыр"],[6,"fun",1200,"Кино"],[7,"health",780,"Аптека"],[8,"food",3150,"Большая закупка"],[9,"cafe",1650,"Обед с друзьями"],[10,"clothes",4990,"Кроссовки"],[11,"gift",2000,"Подарок маме"],[1,"salary",85000,"Аванс и зарплата",1],[6,"side",12000,"Перевод за заказ",1],[9,"refund",1490,"Возврат за товар",1]];
+  const r=[[1,"home",200000,"Аренда квартиры"],[1,"phone",3500,"Мобильная связь"],[2,"food",12000,"Продукты на неделю"],[3,"move",4000,"Проезд на месяц"],[4,"cafe",1800,"Кофе и круассан"],[5,"food",5200,"Овощи, сыр"],[6,"fun",5000,"Кино"],[7,"health",4200,"Аптека"],[8,"food",16500,"Большая закупка"],[9,"cafe",9000,"Обед с друзьями"],[10,"clothes",32000,"Кроссовки"],[11,"gift",10000,"Подарок маме"],[1,"salary",450000,"Аванс и зарплата",1],[6,"side",60000,"Перевод за заказ",1],[9,"refund",8000,"Возврат за товар",1]];
   return r.filter(x=>x[0]<=Math.max(d,3)).map((x,i)=>({id:"demo"+i,date:ymd(new Date(y,m,Math.min(x[0],d))),cat:x[1],amt:x[2],note:x[3],type:x[4]?"inc":"exp",demo:true}));
 }
 function shown(){return items.length?items:demo()}
-function load(){try{items=JSON.parse(localStorage.getItem(LS)||"[]");Object.assign(settings,JSON.parse(localStorage.getItem(LSS)||"{}"))}catch(e){items=[]}}
+function load(){try{items=JSON.parse(localStorage.getItem(LS)||"[]");Object.assign(settings,JSON.parse(localStorage.getItem(LSS)||"{}"));if(!settings.curSet)settings.cur="₸"}catch(e){items=[]}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSS,JSON.stringify(settings))}catch(e){}}
 
 function inMonth(e){const d=parseD(e.date);return d.getFullYear()===view.getFullYear()&&d.getMonth()===view.getMonth()}
@@ -258,7 +258,7 @@ const num=s=>{const v=parseFloat(String(s).replace(/\s/g,"").replace(",","."));r
 
 async function put(e){if(col){try{await col.doc(e.id).set(e)}catch(x){status("Не удалось сохранить в облако",true)}}else saveLocal()}
 async function drop(id){if(col){try{await col.doc(id).delete()}catch(x){status("Не удалось удалить в облаке",true)}}else saveLocal()}
-async function putSettings(){saveLocal();if(col){try{await col.doc("settings").set({cur:settings.cur,budget:settings.budget,kind:"settings"})}catch(x){}}}
+async function putSettings(){saveLocal();if(col){try{await col.doc("settings").set({cur:settings.cur,curSet:!!settings.curSet,budget:settings.budget,kind:"settings"})}catch(x){}}}
 
 $("form").onsubmit=e=>{
   e.preventDefault();const amt=num($("amt").value);
@@ -283,7 +283,7 @@ $("cats").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;filter=f
 $("q").oninput=render;
 $("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
 $("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
-$("cur").onchange=()=>{settings.cur=$("cur").value;putSettings();render()};
+$("cur").onchange=()=>{settings.cur=$("cur").value;settings.curSet=true;putSettings();render()};
 $("budget").onchange=()=>{settings.budget=num($("budget").value);$("budget").value=settings.budget?String(settings.budget):"";putSettings();render()};
 
 $("copy").onclick=async()=>{
@@ -315,11 +315,11 @@ async function connect(){
         first=false;col=c;
         const have=new Set(cloud.map(x=>x.id)),local=items.filter(x=>!have.has(x.id));
         for(const e of local){try{await c.doc(e.id).set(e);cloud.push(e)}catch(x){}}
-        if(!st&&(settings.budget||settings.cur!=="₽"))putSettings();
+        if(!st&&(settings.budget||settings.curSet))putSettings();
         try{localStorage.removeItem(LS)}catch(x){}
       }
       items=cloud;
-      if(st){settings.cur=st.cur||"₽";settings.budget=st.budget||0;$("cur").value=settings.cur;$("budget").value=settings.budget?String(settings.budget):""}
+      if(st){settings.cur=st.curSet&&st.cur?st.cur:"₸";settings.curSet=!!st.curSet;settings.budget=st.budget||0;$("cur").value=settings.cur;$("budget").value=settings.budget?String(settings.budget):""}
       status("Сохранение: в вашем аккаунте, видно только вам");render();
     },err=>{clearTimeout(timer);status("Облако недоступно, сохраняю в этом браузере",true)});
   }catch(x){clearTimeout(timer)}
