@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Мои расходы</title>
-<meta name="claude:search" content="Приложение для учёта личных расходов: добавляйте траты с суммой, категорией, датой и заметкой, смотрите итог за месяц, распределение по категориям и график по дням. Можно задать месячный бюджет, редактировать и удалять записи, искать и копировать список в CSV. Тёмно-синий экран с яркими цветами категорий, похож на банковскую выписку или трекер бюджета.">
+<meta name="claude:search" content="Приложение для учёта личных расходов: добавляйте расходы и доходы с суммой, категорией, датой и заметкой, смотрите остаток за месяц, распределение по категориям и график по дням. Можно задать месячный бюджет, редактировать и удалять записи, искать и копировать список в CSV. Тёмно-синий экран с яркими цветами категорий, похож на банковскую выписку или трекер бюджета.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +14,7 @@
    COLOUR deep sea #0a2540 ground, sky #8fd3ff, white, signal pink #ff5c8a for over-budget and today
    TYPE Hanken Grotesk 300 very large for the total + Hanken Grotesk text
    LAYOUT laptop: total+chart wide left, add form right; categories and ledger below; phone: title, total, chart, form, list */
-:root{color-scheme:dark;--bg:#0a2540;--panel:#0f2f50;--line:#1f4468;--ink:#ffffff;--soft:#a9c3db;--sky:#8fd3ff;--pink:#ff5c8a}
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f2f50;--line:#1f4468;--ink:#ffffff;--soft:#a9c3db;--sky:#8fd3ff;--pink:#ff5c8a;--mint:#6ee7b7}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -71,6 +71,20 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:10p
 .item .num{font-weight:600}
 .item button{min-height:40px;width:40px;padding:0;border-color:transparent;background:none;color:var(--soft)}
 .item button:hover{color:var(--ink);border-color:var(--line)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button{border:0;background:none;min-height:40px;border-radius:9px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.head h2{margin:0}
+.head .seg{flex:0 1 18em}
+.seg button{padding:0 8px;white-space:nowrap}
+@media(max-width:600px){.head .seg{flex:1 1 100%}}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0 8px;max-width:30em}
+.stats div{font-size:clamp(20px,2.4vw,26px);font-weight:600;white-space:nowrap}
+.stats small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.plus{color:var(--mint)}
+.neg{color:var(--pink)}
 .empty{color:var(--soft);padding:24px 0;text-align:center}
 .note{font-size:14px;color:var(--soft);margin:8px 0 0}
 .demo{color:var(--pink)}
@@ -96,16 +110,19 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:10p
 
   <div class="main">
     <section class="card sum" aria-label="Итог за месяц">
-      <div class="sub" id="tlabel">Потрачено за месяц</div>
+      <div class="sub" id="tlabel">Остаток за месяц</div>
       <div class="total" id="total">0</div>
+      <div class="stats"><div class="plus" id="sInc">0</div><div id="sExp">0</div></div>
       <div class="meter" id="meter" hidden><i id="mfill"></i></div>
       <div class="sub" id="budgetLine"></div>
       <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Расходы по дням месяца"></svg></div>
+      <p class="note">Столбики показывают расходы по дням, зелёные точки отмечают дни с доходами.</p>
     </section>
 
-    <section class="card" aria-label="Новая трата">
-      <h2 id="ftitle">Новая трата</h2>
+    <section class="card" aria-label="Новая запись">
+      <h2 id="ftitle">Новая запись</h2>
       <form id="form" autocomplete="off">
+        <div class="seg" id="ftype"><button type="button" data-t="exp" aria-pressed="true">Расход</button><button type="button" data-t="inc" aria-pressed="false">Доход</button></div>
         <label>Сумма <input class="amt" id="amt" inputmode="decimal" placeholder="0" required></label>
         <div><div class="sub" style="font-size:14px;margin-bottom:6px">Категория</div><div class="chips" id="chips"></div></div>
         <div class="row2">
@@ -124,12 +141,12 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:10p
 
   <div class="lower">
     <section class="card" aria-label="По категориям">
-      <h2>По категориям</h2>
+      <div class="head"><h2>По категориям</h2><div class="seg" id="ctype"><button type="button" data-t="exp" aria-pressed="true">Расходы</button><button type="button" data-t="inc" aria-pressed="false">Доходы</button></div></div>
       <div class="cats" id="cats"></div>
-      <p class="note">Нажмите на категорию, чтобы показать только её траты.</p>
+      <p class="note">Нажмите на категорию, чтобы показать в списке только её записи.</p>
     </section>
-    <section class="card" aria-label="Список трат">
-      <h2>Все траты</h2>
+    <section class="card" aria-label="Список записей">
+      <div class="head"><h2>Все записи</h2><div class="seg three" id="ltype"><button type="button" data-t="" aria-pressed="true">Все</button><button type="button" data-t="exp" aria-pressed="false">Расходы</button><button type="button" data-t="inc" aria-pressed="false">Доходы</button></div></div>
       <div class="tools">
         <input id="q" type="search" placeholder="Поиск по заметкам">
         <button type="button" id="copy">Копировать CSV</button>
@@ -144,7 +161,9 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:10p
 <script>
 {
 const CATS=[["food","Продукты","#8fd3ff"],["cafe","Кафе","#ff9f5a"],["move","Транспорт","#ffd166"],["home","Жильё","#b69cff"],["phone","Связь","#5b8cff"],["health","Здоровье","#ff5c8a"],["clothes","Одежда","#f4a6d7"],["fun","Развлечения","#4fd1c5"],["gift","Подарки","#ffb3a7"],["other","Другое","#c9d6e3"]];
-const CAT=Object.fromEntries(CATS.map(c=>[c[0],{name:c[1],col:c[2]}]));
+const ICATS=[["salary","Зарплата","#6ee7b7"],["side","Подработка","#a7f3d0"],["giftin","Подарок","#fde68a"],["refund","Возврат","#93c5fd"],["interest","Проценты","#c4b5fd"],["otherin","Другое","#d1fae5"]];
+const CAT=Object.fromEntries(CATS.concat(ICATS).map(c=>[c[0],{name:c[1],col:c[2]}]));
+const tp=e=>e.type==="inc"?"inc":"exp";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -154,14 +173,14 @@ const today=()=>ymd(new Date());
 const nf=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2});
 const LS="expenses.v1",LSS="expenses.settings.v1";
 
-let items=[],settings={cur:"₽",budget:0},view=new Date(),cat="food",editId=null,filter=null,lastDel=null,col=null,toastT=0;
+let items=[],settings={cur:"₽",budget:0},view=new Date(),cat="food",ftype="exp",ctype="exp",ltype="",editId=null,filter=null,lastDel=null,col=null,toastT=0;
 view=new Date(view.getFullYear(),view.getMonth(),1);
 const money=v=>nf.format(v)+" "+settings.cur;
 
 function demo(){
   const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
-  const r=[[1,"home",32000,"Аренда"],[1,"phone",650,"Мобильная связь"],[2,"food",2380,"Продукты на неделю"],[3,"move",1500,"Проездной"],[4,"cafe",420,"Кофе и круассан"],[5,"food",960,"Овощи, сыр"],[6,"fun",1200,"Кино"],[7,"health",780,"Аптека"],[8,"food",3150,"Большая закупка"],[9,"cafe",1650,"Обед с друзьями"],[10,"clothes",4990,"Кроссовки"],[11,"gift",2000,"Подарок маме"]];
-  return r.filter(x=>x[0]<=Math.max(d,3)).map((x,i)=>({id:"demo"+i,date:ymd(new Date(y,m,Math.min(x[0],d))),cat:x[1],amt:x[2],note:x[3],demo:true}));
+  const r=[[1,"home",32000,"Аренда"],[1,"phone",650,"Мобильная связь"],[2,"food",2380,"Продукты на неделю"],[3,"move",1500,"Проездной"],[4,"cafe",420,"Кофе и круассан"],[5,"food",960,"Овощи, сыр"],[6,"fun",1200,"Кино"],[7,"health",780,"Аптека"],[8,"food",3150,"Большая закупка"],[9,"cafe",1650,"Обед с друзьями"],[10,"clothes",4990,"Кроссовки"],[11,"gift",2000,"Подарок маме"],[1,"salary",85000,"Аванс и зарплата",1],[6,"side",12000,"Перевод за заказ",1],[9,"refund",1490,"Возврат за товар",1]];
+  return r.filter(x=>x[0]<=Math.max(d,3)).map((x,i)=>({id:"demo"+i,date:ymd(new Date(y,m,Math.min(x[0],d))),cat:x[1],amt:x[2],note:x[3],type:x[4]?"inc":"exp",demo:true}));
 }
 function shown(){return items.length?items:demo()}
 function load(){try{items=JSON.parse(localStorage.getItem(LS)||"[]");Object.assign(settings,JSON.parse(localStorage.getItem(LSS)||"{}"))}catch(e){items=[]}}
@@ -174,48 +193,53 @@ function render(){
   const mn=view.toLocaleDateString("ru-RU",{month:"long",year:"numeric"}).replace(" г.","");
   $("mname").textContent=mn;
   const month=all.filter(inMonth);
-  const sum=month.reduce((s,e)=>s+e.amt,0);
-  $("total").textContent=money(sum);
-  $("tlabel").innerHTML="Потрачено за месяц"+(isDemo?' · <span class="demo">пример</span>':"");
+  const sum=month.filter(e=>tp(e)==="exp").reduce((s,e)=>s+e.amt,0);
+  const inc=month.filter(e=>tp(e)==="inc").reduce((s,e)=>s+e.amt,0),bal=inc-sum;
+  $("total").textContent=(bal<0?"−":"")+money(Math.abs(bal));$("total").classList.toggle("neg",bal<0);
+  $("sInc").innerHTML="+"+esc(money(inc))+"<small>Доходы</small>";
+  $("sExp").innerHTML="−"+esc(money(sum))+"<small>Расходы</small>";
+  $("tlabel").innerHTML="Остаток за месяц"+(isDemo?' · <span class="demo">пример</span>':"");
   const b=settings.budget;
   $("meter").hidden=!b;
   if(b){const p=sum/b;$("meter").classList.toggle("over",p>1);$("mfill").style.width=Math.min(100,p*100)+"%";
     $("budgetLine").textContent=p>1?"Бюджет превышен на "+money(sum-b):"Осталось "+money(b-sum)+" из "+money(b);}
-  else $("budgetLine").textContent=month.length?"В среднем "+money(sum/daysPassed())+" в день":"";
-  drawCats(month,sum);drawList(month,isDemo);draw();
+  else $("budgetLine").textContent=sum?"Расходы в среднем "+money(sum/daysPassed())+" в день":"";
+  segs();drawCats(month.filter(e=>tp(e)===ctype));drawList(month,isDemo);draw();
 }
 function daysPassed(){const n=new Date(),dim=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
   if(n.getFullYear()===view.getFullYear()&&n.getMonth()===view.getMonth())return n.getDate();return dim}
 
-function drawCats(month,sum){
-  const t={};month.forEach(e=>t[e.cat]=(t[e.cat]||0)+e.amt);
+function segs(){for(const [id,v] of [["ftype",ftype],["ctype",ctype],["ltype",ltype]])$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===v))}
+function drawCats(month){
+  const sum=month.reduce((s,e)=>s+e.amt,0),t={};month.forEach(e=>t[e.cat]=(t[e.cat]||0)+e.amt);
   const rows=Object.entries(t).sort((a,b)=>b[1]-a[1]);const max=rows[0]?rows[0][1]:1;
   $("cats").innerHTML=rows.length?rows.map(([k,v])=>{const c=CAT[k]||CAT.other;
-    return `<button type="button" class="cat${filter===k?" on":""}" data-k="${k}" aria-pressed="${filter===k}"><span><span class="dot" style="display:inline-block;background:${c.col};margin-right:6px"></span>${c.name}</span><div class="bar" style="width:${Math.max(2,v/max*100)}%;background:${c.col}"></div><span class="num">${money(v)} <small style="color:var(--soft)">${Math.round(v/sum*100)}%</small></span></button>`}).join(""):'<div class="empty">В этом месяце трат нет</div>';
+    return `<button type="button" class="cat${filter===k?" on":""}" data-k="${k}" aria-pressed="${filter===k}"><span><span class="dot" style="display:inline-block;background:${c.col};margin-right:6px"></span>${c.name}</span><div class="bar" style="width:${Math.max(2,v/max*100)}%;background:${c.col}"></div><span class="num">${money(v)} <small style="color:var(--soft)">${Math.round(v/sum*100)}%</small></span></button>`}).join(""):'<div class="empty">'+(ctype==="inc"?"В этом месяце доходов нет":"В этом месяце трат нет")+'</div>';
 }
 
 function drawList(month,isDemo){
   const q=$("q").value.trim().toLowerCase();
-  let l=month.filter(e=>(!filter||e.cat===filter)&&(!q||(e.note||"").toLowerCase().includes(q)||(CAT[e.cat]||CAT.other).name.toLowerCase().includes(q)));
+  let l=month.filter(e=>(!ltype||tp(e)===ltype)&&(!filter||e.cat===filter)&&(!q||(e.note||"").toLowerCase().includes(q)||(CAT[e.cat]||CAT.other).name.toLowerCase().includes(q)));
   l.sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
-  if(!l.length){$("list").innerHTML='<div class="empty">'+(month.length?"Ничего не найдено":"Пока пусто. Добавьте первую трату в форме выше.")+'</div>';return}
+  if(!l.length){$("list").innerHTML='<div class="empty">'+(month.length?"Ничего не найдено":"Пока пусто. Добавьте первую запись в форме выше.")+'</div>';return}
   const g={};l.forEach(e=>(g[e.date]=g[e.date]||[]).push(e));
-  $("list").innerHTML=(isDemo?'<p class="note demo">Это примеры. Добавьте свою первую трату, и они исчезнут.</p>':"")+Object.entries(g).map(([d,es])=>{
+  $("list").innerHTML=(isDemo?'<p class="note demo">Это примеры. Добавьте свою первую запись, и они исчезнут.</p>':"")+Object.entries(g).map(([d,es])=>{
     const dt=parseD(d).toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"});
-    return `<div class="day"><span>${d===today()?"Сегодня":dt}</span><span class="num">${money(es.reduce((s,e)=>s+e.amt,0))}</span></div>`+es.map(e=>{const c=CAT[e.cat]||CAT.other;
-      return `<div class="item"><span class="dot" style="background:${c.col}"></span><div class="what"><b>${c.name}</b>${e.note?`<small>${esc(e.note)}</small>`:""}</div><span class="num">${money(e.amt)}</span>${e.demo?"<span></span>":`<span style="display:flex"><button type="button" data-ed="${esc(e.id)}" aria-label="Изменить">✎</button><button type="button" data-del="${esc(e.id)}" aria-label="Удалить">✕</button></span>`}</div>`}).join("")}).join("");
+    return `<div class="day"><span>${d===today()?"Сегодня":dt}</span><span class="num">${(()=>{const v=es.reduce((s,e)=>s+(tp(e)==="inc"?e.amt:-e.amt),0);return (v>0?"+":v<0?"−":"")+money(Math.abs(v))})()}</span></div>`+es.map(e=>{const c=CAT[e.cat]||CAT.other;
+      return `<div class="item"><span class="dot" style="background:${c.col}"></span><div class="what"><b>${c.name}</b>${e.note?`<small>${esc(e.note)}</small>`:""}</div><span class="num${tp(e)==="inc"?" plus":""}">${tp(e)==="inc"?"+":"−"}${money(e.amt)}</span>${e.demo?"<span></span>":`<span style="display:flex"><button type="button" data-ed="${esc(e.id)}" aria-label="Изменить">✎</button><button type="button" data-del="${esc(e.id)}" aria-label="Удалить">✕</button></span>`}</div>`}).join("")}).join("");
 }
 
 const svg=$("chart");
 function draw(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
   const dim=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
-  const per=Array(dim).fill(0);shown().filter(inMonth).forEach(e=>per[parseD(e.date).getDate()-1]+=e.amt);
-  const max=Math.max(...per,1),L=8,R=8,T=22,B=24,bw=(W-L-R)/dim,td=new Date();
+  const per=Array(dim).fill(0),pin=Array(dim).fill(0);shown().filter(inMonth).forEach(e=>(tp(e)==="inc"?pin:per)[parseD(e.date).getDate()-1]+=e.amt);
+  const max=Math.max(...per,1),L=8,R=8,T=22,B=pin.some(Boolean)?38:24,bw=(W-L-R)/dim,td=new Date();
   const isCur=td.getFullYear()===view.getFullYear()&&td.getMonth()===view.getMonth();
   const step=W<520?5:(W<800?2:1);let s="";
   const mi=per.indexOf(max);
   per.forEach((v,i)=>{const h=v/max*(H-T-B),x=L+i*bw,today=isCur&&i===td.getDate()-1;
+    if(pin[i])s+=`<circle cx="${x+bw/2}" cy="${H-B+10}" r="${Math.min(5,Math.max(3,bw*.3))}" fill="var(--mint)"><title>${i+1}: доход ${money(pin[i])}</title></circle>`;
     s+=`<rect x="${x+bw*.15}" y="${H-B-h}" width="${Math.max(1,bw*.7)}" height="${Math.max(v?2:0,h)}" rx="2" fill="${today?"var(--pink)":"var(--sky)"}" opacity="${v?1:.25}"><title>${i+1}: ${money(v)}</title></rect>`;
     if(!v)s+=`<rect x="${x+bw*.15}" y="${H-B-2}" width="${Math.max(1,bw*.7)}" height="2" fill="var(--line)"/>`;
     if((i+1)%step===0||i===0)s+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle"${today?' style="fill:var(--ink);font-weight:600"':""}>${i+1}</text>`});
@@ -224,7 +248,10 @@ function draw(){
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 
-function chips(){$("chips").innerHTML=CATS.map(([k,n,c])=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${k===cat}"><span class="dot" style="background:${c}"></span>${n}</button>`).join("")}
+function chips(){$("chips").innerHTML=(ftype==="inc"?ICATS:CATS).map(([k,n,c])=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${k===cat}"><span class="dot" style="background:${c}"></span>${n}</button>`).join("")}
+$("ftype").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;ftype=b.dataset.t;cat=ftype==="inc"?"salary":"food";$("noteIn").placeholder=ftype==="inc"?"Например: зарплата за ноябрь":"Например: молоко и хлеб";chips();segs()};
+$("ctype").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;ctype=b.dataset.t;filter=null;render()};
+$("ltype").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;ltype=b.dataset.t;render()};
 $("chips").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;chips()};
 
 const num=s=>{const v=parseFloat(String(s).replace(/\s/g,"").replace(",","."));return isFinite(v)?v:0};
@@ -236,23 +263,23 @@ async function putSettings(){saveLocal();if(col){try{await col.doc("settings").s
 $("form").onsubmit=e=>{
   e.preventDefault();const amt=num($("amt").value);
   if(amt<=0){$("amt").focus();$("amt").setCustomValidity("Введите сумму больше нуля");$("amt").reportValidity();return}
-  const rec={id:editId||"e_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),amt:Math.round(amt*100)/100,cat,date:$("date").value||today(),note:$("noteIn").value.trim(),ts:Date.now()};
+  const rec={id:editId||"e_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),amt:Math.round(amt*100)/100,cat,type:ftype,date:$("date").value||today(),note:$("noteIn").value.trim(),ts:Date.now()};
   if(editId){const o=items.find(x=>x.id===editId);if(o)rec.ts=o.ts;items=items.map(x=>x.id===editId?rec:x)}else items.push(rec);
   const d=parseD(rec.date);view=new Date(d.getFullYear(),d.getMonth(),1);
   put(rec);resetForm();render();
 };
 $("amt").oninput=()=>$("amt").setCustomValidity("");
-function resetForm(){editId=null;$("amt").value="";$("noteIn").value="";$("date").value=today();$("save").textContent="Добавить";$("ftitle").textContent="Новая трата";$("cancel").hidden=true}
+function resetForm(){editId=null;$("amt").value="";$("noteIn").value="";$("date").value=today();$("save").textContent="Добавить";$("ftitle").textContent="Новая запись";$("cancel").hidden=true}
 $("cancel").onclick=resetForm;
 
 $("list").onclick=e=>{
   const ed=e.target.closest("[data-ed]"),del=e.target.closest("[data-del]");
-  if(ed){const r=items.find(x=>x.id===ed.dataset.ed);if(!r)return;editId=r.id;$("amt").value=String(r.amt).replace(".",",");cat=r.cat;chips();$("date").value=r.date;$("noteIn").value=r.note||"";$("save").textContent="Сохранить";$("ftitle").textContent="Изменить трату";$("cancel").hidden=false;$("amt").focus();$("form").scrollIntoView({behavior:"smooth",block:"center"})}
+  if(ed){const r=items.find(x=>x.id===ed.dataset.ed);if(!r)return;editId=r.id;$("amt").value=String(r.amt).replace(".",",");ftype=tp(r);cat=r.cat;chips();segs();$("date").value=r.date;$("noteIn").value=r.note||"";$("save").textContent="Сохранить";$("ftitle").textContent=ftype==="inc"?"Изменить доход":"Изменить трату";$("cancel").hidden=false;$("amt").focus();$("form").scrollIntoView({behavior:"smooth",block:"center"})}
   if(del){const r=items.find(x=>x.id===del.dataset.del);if(!r)return;items=items.filter(x=>x!==r);lastDel=r;drop(r.id);render();
     $("tmsg").textContent="Удалено: "+money(r.amt);$("toast").classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("show"),6000)}
 };
 $("undo").onclick=()=>{if(!lastDel)return;items.push(lastDel);put(lastDel);lastDel=null;$("toast").classList.remove("show");render()};
-$("cats").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;filter=filter===b.dataset.k?null:b.dataset.k;render()};
+$("cats").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;filter=filter===b.dataset.k?null:b.dataset.k;if(filter)ltype=ctype;render()};
 $("q").oninput=render;
 $("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
 $("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
@@ -260,7 +287,7 @@ $("cur").onchange=()=>{settings.cur=$("cur").value;putSettings();render()};
 $("budget").onchange=()=>{settings.budget=num($("budget").value);$("budget").value=settings.budget?String(settings.budget):"";putSettings();render()};
 
 $("copy").onclick=async()=>{
-  const rows=[["Дата","Категория","Сумма","Валюта","Заметка"]].concat(items.filter(inMonth).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,(CAT[e.cat]||CAT.other).name,String(e.amt).replace(".",","),settings.cur,e.note||""]));
+  const rows=[["Дата","Тип","Категория","Сумма","Валюта","Заметка"]].concat(items.filter(inMonth).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,tp(e)==="inc"?"Доход":"Расход",(CAT[e.cat]||CAT.other).name,String(e.amt).replace(".",","),settings.cur,e.note||""]));
   const csv=rows.map(r=>r.map(v=>/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(";")).join("\n");
   try{await navigator.clipboard.writeText(csv);$("copy").textContent="Скопировано"}catch(x){$("copy").textContent="Не удалось"}
   setTimeout(()=>$("copy").textContent="Копировать CSV",2000);
